@@ -138,6 +138,7 @@ export function PortfolioSection({
                       src={project.images[0].src}
                       alt={project.images[0].alt[lang]}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />

@@ -11,6 +11,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 async function createServer() {
   const app = express();
+  app.disable('x-powered-by');
 
   app.get('/api/health', (_req, res) => {
     res.json({

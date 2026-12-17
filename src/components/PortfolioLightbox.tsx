@@ -175,6 +175,7 @@ export function PortfolioLightbox({
                     <img
                       src={img.src}
                       alt={img.alt[lang]}
+                      loading="lazy"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />

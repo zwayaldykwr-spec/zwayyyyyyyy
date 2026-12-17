@@ -9,8 +9,6 @@ import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
 import { StatsSection } from './components/StatsSection';
 import { PortfolioSection } from './components/PortfolioSection';
-import { PortfolioLightbox } from './components/PortfolioLightbox';
-import { AllProjectsPage } from './components/AllProjectsPage';
 import { WhyZawayaSection } from './components/WhyZawayaSection';
 import { ProcessSection } from './components/ProcessSection';
 import { ConsultationSection } from './components/ConsultationSection';
@@ -18,6 +16,8 @@ import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { ZawayaAssistant } from './components/ZawayaAssistant';
+import { PortfolioLightbox } from './components/PortfolioLightbox';
+import { AllProjectsPage } from './components/AllProjectsPage';
 
 type ActiveView = 'home' | 'portfolio';
 

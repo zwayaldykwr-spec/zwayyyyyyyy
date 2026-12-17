@@ -29,7 +29,6 @@ export function SmartVideo({
     return () => mediaQuery.removeEventListener('change', updatePreference);
   }, []);
 
-  // Viewport-aware loading & playback so mobile browsers do not fetch all 5 card videos at once
   useEffect(() => {
     if (priority) {
       setShouldActivate(true);
@@ -55,7 +54,7 @@ export function SmartVideo({
           setIsInView(false);
         }
       },
-      { rootMargin: '240px 0px', threshold: 0.01 },
+      { rootMargin: '240px 0px', threshold: 0.01 }
     );
 
     observer.observe(node);
@@ -91,7 +90,7 @@ export function SmartVideo({
         // Poster remains seamlessly visible if the browser defers autoplay
       });
     }
-  }, [reducedMotion, hasError, shouldActivate, isInView, asset.src]);
+  }, [reducedMotion, hasError, shouldActivate, isInView]);
 
   if (hasError || reducedMotion) {
     return (
@@ -100,6 +99,7 @@ export function SmartVideo({
         alt={asset.alt[lang]}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
         className={`w-full h-full object-cover ${className}`}
       />
     );
@@ -127,9 +127,10 @@ export function SmartVideo({
           />
         )}
         <img
-          src={asset.fallbackImage}
+          src={asset.poster || asset.fallbackImage}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
+          decoding="async"
           className={`w-full h-full object-cover ${className}`}
         />
       </video>
