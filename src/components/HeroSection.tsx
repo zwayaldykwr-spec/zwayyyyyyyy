@@ -2,7 +2,7 @@ import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
-import { SmartVideo } from './SmartVideo';
+import { HeroBackgroundVideo } from './HeroBackgroundVideo';
 
 interface HeroSectionProps {
   lang: Language;
@@ -27,11 +27,10 @@ export function HeroSection({
       className="relative min-h-[92vh] lg:min-h-screen w-full flex flex-col justify-between overflow-hidden bg-[#18201F] text-white"
     >
       {/* Background Architectural Showreel Video */}
-      <div className="absolute inset-0 z-0">
-        <SmartVideo
+      <div className="absolute inset-0 z-0 pointer-events-none select-none">
+        <HeroBackgroundVideo
           asset={SITE_CONFIG.videos.hero}
           lang={lang}
-          priority
           className="scale-[1.01]"
         />
         {/* Measured Architectural Gradient Scrim ensuring high legibility */}
