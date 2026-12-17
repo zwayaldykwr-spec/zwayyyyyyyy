@@ -6,6 +6,7 @@ import {
   type PortfolioProject,
 } from '../data/projects';
 import type { SiteCopy } from '../data/translations';
+import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
 
 interface PortfolioLightboxProps {
   project: PortfolioProject | null;
@@ -117,12 +118,28 @@ export function PortfolioLightbox({
             touchStartX.current = null;
           }}
         >
-          <img
-            src={activeImage.src}
-            alt={activeImage.alt[lang]}
-            referrerPolicy="no-referrer"
-            className="max-h-[56vh] lg:max-h-[72vh] w-auto max-w-full object-contain rounded-xs"
-          />
+          {(() => {
+            const activeSources = getOptimizedImageSources(activeImage.src);
+            const webpSrcSet = buildWebpSrcSet(activeSources);
+            return (
+              <picture className="contents">
+                {webpSrcSet && (
+                  <source
+                    type="image/webp"
+                    srcSet={webpSrcSet}
+                    sizes="(max-width: 768px) 95vw, 75vw"
+                  />
+                )}
+                <img
+                  src={activeSources.fallback}
+                  alt={activeImage.alt[lang]}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="max-h-[56vh] lg:max-h-[72vh] w-auto max-w-full object-contain rounded-xs"
+                />
+              </picture>
+            );
+          })()}
 
           {activeImage.caption && (
             <p className="mt-4 text-xs sm:text-sm text-[#EAE4D9]/80 text-center">
@@ -172,13 +189,27 @@ export function PortfolioLightbox({
                         : 'border-transparent opacity-55 hover:opacity-85'
                     }`}
                   >
-                    <img
-                      src={img.src}
-                      alt={img.alt[lang]}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
+                    {(() => {
+                      const thumbSources = getOptimizedImageSources(img.src);
+                      return (
+                        <picture className="block w-full h-full">
+                          {thumbSources.webp800 && (
+                            <source
+                              type="image/webp"
+                              srcSet={thumbSources.webp800}
+                            />
+                          )}
+                          <img
+                            src={thumbSources.fallback}
+                            alt={img.alt[lang]}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </picture>
+                      );
+                    })()}
                   </button>
                 ))}
               </div>

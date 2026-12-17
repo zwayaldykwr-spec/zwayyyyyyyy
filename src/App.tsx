@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { Language } from './data/siteConfig';
 import type { PortfolioProject } from './data/projects';
@@ -16,8 +16,18 @@ import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { ZawayaAssistant } from './components/ZawayaAssistant';
-import { PortfolioLightbox } from './components/PortfolioLightbox';
-import { AllProjectsPage } from './components/AllProjectsPage';
+
+const loadPortfolioLightbox = () =>
+  import('./components/PortfolioLightbox').then((m) => ({
+    default: m.PortfolioLightbox,
+  }));
+const loadAllProjectsPage = () =>
+  import('./components/AllProjectsPage').then((m) => ({
+    default: m.AllProjectsPage,
+  }));
+
+const PortfolioLightbox = lazy(loadPortfolioLightbox);
+const AllProjectsPage = lazy(loadAllProjectsPage);
 
 type ActiveView = 'home' | 'portfolio';
 
@@ -117,6 +127,24 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Pre-warm lazy chunks silently during browser idle time for zero-delay transitions
+  useEffect(() => {
+    const warm = () => {
+      void loadPortfolioLightbox();
+      void loadAllProjectsPage();
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warm, { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = globalThis.setTimeout(warm, 1500);
+    return () => globalThis.clearTimeout(timer);
+  }, []);
+
   const syncUrl = useCallback((nextView: ActiveView, nextLang: Language) => {
     const params = new URLSearchParams();
     if (nextView === 'portfolio') params.set('view', 'portfolio');
@@ -202,12 +230,14 @@ export default function App() {
         />
 
         {activeView === 'portfolio' ? (
-          <AllProjectsPage
-            lang={lang}
-            copy={copy.portfolio}
-            onBackHome={() => handleNavigateHome('portfolio')}
-            onOpenLightbox={setLightboxProject}
-          />
+          <Suspense fallback={<main className="min-h-screen bg-[#F8F7F3]" />}>
+            <AllProjectsPage
+              lang={lang}
+              copy={copy.portfolio}
+              onBackHome={() => handleNavigateHome('portfolio')}
+              onOpenLightbox={setLightboxProject}
+            />
+          </Suspense>
         ) : (
           <main className="flex-1">
             <HeroSection
@@ -260,13 +290,17 @@ export default function App() {
           onOpenPortfolioPage={handleOpenPortfolioPage}
         />
 
-        <PortfolioLightbox
-          project={lightboxProject}
-          lang={lang}
-          copy={copy.portfolio.lightbox}
-          onClose={() => setLightboxProject(null)}
-          onInquireSimilar={handleInquireSimilarProject}
-        />
+        {lightboxProject && (
+          <Suspense fallback={null}>
+            <PortfolioLightbox
+              project={lightboxProject}
+              lang={lang}
+              copy={copy.portfolio.lightbox}
+              onClose={() => setLightboxProject(null)}
+              onInquireSimilar={handleInquireSimilarProject}
+            />
+          </Suspense>
+        )}
 
         <ZawayaAssistant
           lang={lang}

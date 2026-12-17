@@ -66,10 +66,10 @@ export function Navbar({
             e.preventDefault();
             handleLinkClick('hero');
           }}
-          className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A72] rounded"
+          className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B49A72] rounded"
           aria-label="ZAWAYA | زوايا"
         >
-          <ZawayaLogo variant={isSolid ? 'dark' : 'light'} size="md" />
+          <ZawayaLogo variant={isSolid ? 'dark' : 'light'} size="md" hideSubtext />
         </a>
 
         {/* Primary Desktop Navigation */}

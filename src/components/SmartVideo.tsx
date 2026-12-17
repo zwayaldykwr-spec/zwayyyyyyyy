@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Language, VideoAsset } from '../data/siteConfig';
+import {
+  HERO_READY_EVENT,
+  isHeroVideoAlreadyReady,
+  isSaveDataEnabled,
+  signalHeroVideoReady,
+} from '../utils/media';
 
 interface SmartVideoProps {
   asset: VideoAsset;
@@ -21,6 +27,9 @@ export function SmartVideo({
   const [shouldActivate, setShouldActivate] = useState(priority);
   const [isInView, setIsInView] = useState(priority);
 
+  // Full 1080p WebP poster for instant frame-1 paint; always streams untouched 1080p asset.src
+  const activePoster = asset.posterWebp || asset.poster;
+
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setReducedMotion(mediaQuery.matches);
@@ -29,6 +38,18 @@ export function SmartVideo({
     return () => mediaQuery.removeEventListener('change', updatePreference);
   }, []);
 
+  // Priority Hero video guarantees hero-ready signal fires even if already cached
+  useEffect(() => {
+    if (!priority) return;
+    const timer = window.setTimeout(() => {
+      signalHeroVideoReady();
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [priority]);
+
+  // Staged background priming + wide 1200px viewport pre-buffering:
+  // Once Hero has started smoothly, secondary full-1080p videos pre-buffer silently
+  // so they play instantaneously the moment the user scrolls to them (zero quality drop).
   useEffect(() => {
     if (priority) {
       setShouldActivate(true);
@@ -54,11 +75,32 @@ export function SmartVideo({
           setIsInView(false);
         }
       },
-      { rootMargin: '240px 0px', threshold: 0.01 }
+      { rootMargin: '1200px 0px', threshold: 0.01 }
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    };
+    const allowBackgroundPrime = !isSaveDataEnabled(nav.connection);
+
+    const handleHeroReady = () => {
+      if (allowBackgroundPrime) {
+        setShouldActivate(true);
+      }
+    };
+
+    if (allowBackgroundPrime && isHeroVideoAlreadyReady()) {
+      setShouldActivate(true);
+    } else if (allowBackgroundPrime) {
+      window.addEventListener(HERO_READY_EVENT, handleHeroReady, { once: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(HERO_READY_EVENT, handleHeroReady);
+    };
   }, [priority]);
 
   const hasLoadedRef = useRef(priority);
@@ -95,7 +137,7 @@ export function SmartVideo({
   if (hasError || reducedMotion) {
     return (
       <img
-        src={asset.poster || asset.fallbackImage}
+        src={activePoster || asset.fallbackImage}
         alt={asset.alt[lang]}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
@@ -113,9 +155,10 @@ export function SmartVideo({
         loop
         muted
         playsInline
-        preload={priority ? 'auto' : shouldActivate ? 'metadata' : 'none'}
-        poster={asset.poster}
+        preload={priority ? 'auto' : shouldActivate ? 'auto' : 'none'}
+        poster={activePoster}
         aria-label={asset.alt[lang]}
+        onLoadedData={priority ? () => signalHeroVideoReady() : undefined}
         onError={() => setHasError(true)}
         className={`w-full h-full object-cover ${className}`}
       >
@@ -127,7 +170,7 @@ export function SmartVideo({
           />
         )}
         <img
-          src={asset.poster || asset.fallbackImage}
+          src={activePoster || asset.fallbackImage}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
           decoding="async"

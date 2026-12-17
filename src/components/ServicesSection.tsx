@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import type { Language } from '../data/siteConfig';
 import { SERVICE_CATEGORIES } from '../data/services';
 import type { SiteCopy } from '../data/translations';
+import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
 
 interface ServicesSectionProps {
   lang: Language;
@@ -66,13 +67,29 @@ export function ServicesSection({
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   {/* Visual Media Panel */}
                   <div className="lg:col-span-4 relative min-h-[240px] lg:min-h-full bg-[#202A29] overflow-hidden">
-                    <img
-                      src={category.image}
-                      alt={category.imageAlt[lang]}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
+                    {(() => {
+                      const imgSources = getOptimizedImageSources(category.image);
+                      const webpSrcSet = buildWebpSrcSet(imgSources);
+                      return (
+                        <picture className="block w-full h-full">
+                          {webpSrcSet && (
+                            <source
+                              type="image/webp"
+                              srcSet={webpSrcSet}
+                              sizes="(max-width: 1024px) 100vw, 34vw"
+                            />
+                          )}
+                          <img
+                            src={imgSources.fallback}
+                            alt={category.imageAlt[lang]}
+                            loading={idx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                          />
+                        </picture>
+                      );
+                    })()}
                   </div>
 
                   {/* Content & Interactive Details */}

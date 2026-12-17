@@ -110,12 +110,11 @@ export function HeroSection({
           type="button"
           onClick={onScrollDown}
           aria-label={copy.scrollHint}
-          className="group inline-flex items-center gap-3 text-xs sm:text-sm text-[#EAE4D9]/85 hover:text-white transition-colors cursor-pointer py-2 px-4"
+          className="group inline-flex items-center justify-center text-[#EAE4D9]/85 hover:text-white transition-colors cursor-pointer p-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A72]"
         >
           <span className="w-9 h-9 rounded-full border border-white/25 group-hover:border-[#B49A72] flex items-center justify-center transition-colors">
             <ArrowDown className="w-4 h-4 text-[#B49A72] transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
           </span>
-          <span>{copy.scrollHint}</span>
         </button>
       </div>
     </section>
