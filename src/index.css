@@ -80,6 +80,14 @@
   }
 }
 
+/* Hardware-accelerated compositing layer for card video containers to prevent Chrome scroll lag */
+.zawaya-video-gpu {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout paint;
+}
+
 /* Suppress iOS Safari native play-button overlay on decorative background videos */
 .hero-bg-video::-webkit-media-controls,
 .hero-bg-video::-webkit-media-controls-panel,

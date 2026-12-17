@@ -4,47 +4,41 @@ import {
   isVideoActivelyPlaying,
   shouldHideVideoOnPause,
 } from '../utils/heroVideo';
-import {
-  HERO_READY_EVENT,
-  isHeroVideoAlreadyReady,
-  isSaveDataEnabled,
-  signalHeroVideoReady,
-} from '../utils/media';
 
 interface SmartVideoProps {
   asset: VideoAsset;
   lang: Language;
   className?: string;
-  priority?: boolean;
 }
 
 /**
- * Optimized animated video player for below-the-fold sections (and optional priority use):
- * - Always renders a full-bleed seamless Poster (<picture> WebP + JPEG fallback) inside fixed
- *   container dimensions so there is zero blank/black screen and zero CLS while buffering.
- * - Prioritizes Hero bandwidth on initial page load: below-the-fold videos wait until either
- *   IntersectionObserver detects proximity to viewport (800px) OR Hero signals ready, then
- *   activate with autoPlay, loop, muted, playsInline, preload="auto".
- * - Fades the untouched original MP4 smoothly from opacity 0 -> 1 once ready & playing,
- *   while suppressing native WebKit/iOS Safari play overlays.
+ * Scroll-optimized animated video player for below-the-fold cards:
+ * - Uses preload="none" initially and preload="metadata" once within 200px of viewport
+ *   (never preload="auto"), preventing off-screen cards from competing with the Hero video
+ *   or saturating Chrome's GPU/RAM decoders.
+ * - Uses IntersectionObserver (rootMargin: "200px 0px") to load and play right before
+ *   entering the viewport, and immediately pauses when scrolling out of view.
+ * - Wraps the video in a hardware-accelerated layer (translateZ(0) + backface-visibility: hidden)
+ *   with an always-present Poster (<picture> WebP + JPEG fallback) and smooth opacity 0 -> 1
+ *   fade-in on onCanPlay / onLoadedData / onPlaying.
  */
 export function SmartVideo({
   asset,
   lang,
   className = '',
-  priority = false,
 }: SmartVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const hasLoadedRef = useRef(priority);
+  const hasLoadedSourceRef = useRef(false);
+  const isNearViewportRef = useRef(false);
 
   const [hasError, setHasError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [shouldActivate, setShouldActivate] = useState(priority);
-  const [isInView, setIsInView] = useState(priority);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [posterSrc, setPosterSrc] = useState(asset.poster);
 
@@ -61,7 +55,7 @@ export function SmartVideo({
     return () => mediaQuery.removeListener(updatePreference);
   }, []);
 
-  // Synchronous iOS Safari / Chrome muted & inline enforcement on DOM creation
+  // Synchronous muted & inline enforcement on DOM creation for Chrome & iOS Safari
   const attachVideoRef = useCallback((node: HTMLVideoElement | null) => {
     videoRef.current = node;
     if (!node) return;
@@ -77,64 +71,15 @@ export function SmartVideo({
     node.setAttribute('disableremoteplayback', '');
   }, []);
 
-  // Coordinate below-the-fold loading so Hero gets full initial bandwidth:
-  // Activates immediately when approaching the viewport (800px) OR once Hero is ready.
-  useEffect(() => {
-    if (priority) {
-      setShouldActivate(true);
-      setIsInView(true);
-      return;
-    }
-
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setShouldActivate(true);
-      setIsInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          setShouldActivate(true);
-          setIsInView(true);
-        } else {
-          setIsInView(false);
-        }
-      },
-      { rootMargin: '800px 0px', threshold: 0.01 }
-    );
-
-    observer.observe(node);
-
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-    };
-    const allowBackgroundPrime = !isSaveDataEnabled(nav.connection);
-
-    const handleHeroReady = () => {
-      if (allowBackgroundPrime) {
-        setShouldActivate(true);
-      }
-    };
-
-    if (allowBackgroundPrime && isHeroVideoAlreadyReady()) {
-      setShouldActivate(true);
-    } else if (allowBackgroundPrime) {
-      window.addEventListener(HERO_READY_EVENT, handleHeroReady, { once: true });
-    }
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener(HERO_READY_EVENT, handleHeroReady);
-    };
-  }, [priority]);
-
-  const attemptPlay = useCallback(() => {
+  const safePlay = useCallback(() => {
     const videoEl = videoRef.current;
-    if (!videoEl || hasError || reducedMotion || !shouldActivate || !isInView) {
+    if (
+      !videoEl ||
+      hasError ||
+      reducedMotion ||
+      !isNearViewportRef.current ||
+      (typeof document !== 'undefined' && document.visibilityState === 'hidden')
+    ) {
       return;
     }
 
@@ -152,63 +97,108 @@ export function SmartVideo({
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
         .then(() => {
-          if (videoRef.current && isVideoActivelyPlaying(videoRef.current)) {
+          if (
+            videoRef.current &&
+            isNearViewportRef.current &&
+            isVideoActivelyPlaying(videoRef.current)
+          ) {
             setIsVideoReady(true);
           }
         })
         .catch(() => {
-          // Keep seamless Poster visible if autoplay is restricted
+          // Keep Poster cleanly visible if browser defers playback
         });
     }
-  }, [hasError, reducedMotion, shouldActivate, isInView]);
+  }, [hasError, reducedMotion]);
 
+  // Strict viewport-driven IntersectionObserver (rootMargin: "200px 0px"):
+  // Starts loading & playing right before entering the viewport, and immediately
+  // pauses when leaving so Chrome never decodes off-screen card videos simultaneously.
   useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || hasError || !shouldActivate) return;
-
-    videoEl.defaultMuted = true;
-    videoEl.muted = true;
-    videoEl.playsInline = true;
-    videoEl.controls = false;
-
-    if (!hasLoadedRef.current) {
-      hasLoadedRef.current = true;
-      videoEl.load();
-    }
-
-    if (reducedMotion || !isInView) {
-      videoEl.pause();
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      isNearViewportRef.current = true;
+      setShouldLoad(true);
+      setIsNearViewport(true);
       return;
     }
 
-    attemptPlay();
-  }, [reducedMotion, hasError, shouldActivate, isInView, attemptPlay]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const intersecting = entry.isIntersecting;
+        isNearViewportRef.current = intersecting;
+        setIsNearViewport(intersecting);
+
+        if (intersecting) {
+          setShouldLoad(true);
+        } else if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Load source once on first approach, then play/pause strictly based on viewport presence
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || hasError || reducedMotion || !shouldLoad) return;
+
+    if (!hasLoadedSourceRef.current) {
+      hasLoadedSourceRef.current = true;
+      videoEl.load();
+    }
+
+    if (isNearViewport) {
+      safePlay();
+    } else if (!videoEl.paused) {
+      videoEl.pause();
+    }
+  }, [hasError, reducedMotion, shouldLoad, isNearViewport, safePlay]);
+
+  // Pause when tab goes hidden to save GPU/RAM, resume only if card is near viewport
+  useEffect(() => {
+    if (!shouldLoad || hasError || reducedMotion) return;
+
+    const handleVisibilityChange = () => {
+      const videoEl = videoRef.current;
+      if (!videoEl) return;
+      if (document.visibilityState === 'hidden') {
+        if (!videoEl.paused) videoEl.pause();
+      } else if (isNearViewportRef.current) {
+        safePlay();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () =>
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [shouldLoad, hasError, reducedMotion, safePlay]);
 
   const handleVideoDataReady = useCallback(() => {
-    if (priority) {
-      signalHeroVideoReady();
-    }
     const videoEl = videoRef.current;
-    if (!videoEl) return;
+    if (!videoEl || !isNearViewportRef.current) return;
     if (isVideoActivelyPlaying(videoEl)) {
       setIsVideoReady(true);
       return;
     }
-    attemptPlay();
-  }, [priority, attemptPlay]);
+    safePlay();
+  }, [safePlay]);
 
   const handleVideoPlaying = useCallback(() => {
-    if (priority) {
-      signalHeroVideoReady();
-    }
     const videoEl = videoRef.current;
-    if (videoEl && !videoEl.paused) {
+    if (videoEl && !videoEl.paused && isNearViewportRef.current) {
       setIsVideoReady(true);
     }
-  }, [priority]);
+  }, []);
 
   const handleTimeUpdate = useCallback(() => {
-    if (isVideoReady) return;
+    if (isVideoReady || !isNearViewportRef.current) return;
     const videoEl = videoRef.current;
     if (videoEl && isVideoActivelyPlaying(videoEl)) {
       setIsVideoReady(true);
@@ -230,13 +220,15 @@ export function SmartVideo({
           ? 'poster'
           : isVideoReady
             ? 'playing'
-            : shouldActivate
+            : isNearViewport
               ? 'loading'
-              : 'deferred'
+              : shouldLoad
+                ? 'paused'
+                : 'idle'
       }
-      className="relative w-full h-full overflow-hidden bg-[#202A29] pointer-events-none select-none"
+      className="zawaya-video-gpu relative w-full h-full overflow-hidden bg-[#202A29] pointer-events-none select-none"
     >
-      {/* Always-present Seamless Poster Layer (WebP primary + JPEG fallback) — Zero CLS */}
+      {/* Always-present Poster Layer (WebP primary + JPEG fallback) so cards never look blank */}
       <picture className="block w-full h-full">
         {asset.posterWebp && (
           <source srcSet={asset.posterWebp} type="image/webp" />
@@ -245,7 +237,7 @@ export function SmartVideo({
           src={posterSrc}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
-          loading={priority ? 'eager' : 'lazy'}
+          loading="lazy"
           decoding="async"
           onError={() => {
             if (posterSrc !== asset.fallbackImage) {
@@ -256,18 +248,17 @@ export function SmartVideo({
         />
       </picture>
 
-      {/* Untouched Original MP4 Video Layer: fades smoothly from 0 -> 1 on ready/playing */}
+      {/* Untouched Original MP4 Card Video: preload="none" -> "metadata", plays strictly near viewport */}
       {!hasError && !reducedMotion && (
         <video
           ref={attachVideoRef}
-          autoPlay
           loop
           muted
           playsInline
           controls={false}
           disablePictureInPicture
           disableRemotePlayback
-          preload={shouldActivate ? 'auto' : 'metadata'}
+          preload={shouldLoad ? 'metadata' : 'none'}
           poster={posterSrc}
           tabIndex={-1}
           aria-hidden="true"
@@ -281,7 +272,7 @@ export function SmartVideo({
             isVideoReady ? 'opacity-100' : 'opacity-0'
           } ${className}`}
         >
-          {shouldActivate && (
+          {shouldLoad && (
             <source
               src={asset.src}
               type="video/mp4"
