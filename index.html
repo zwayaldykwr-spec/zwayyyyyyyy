@@ -93,9 +93,30 @@
         ]
       }
     </script>
+    <style>
+      a[href*="netlify.com"] {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
   </head>
   <body class="bg-[#F8F7F3] text-[#292B29] antialiased selection:bg-[#202A29] selection:text-[#F8F7F3]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+(function() {
+  const cleanInjected = () => {
+    Array.from(document.body.children).forEach(el => {
+      const tag = el.tagName.toLowerCase();
+      if (el.id === 'root' || el.id === 'app' || tag === 'script' || tag === 'style' || tag === 'noscript') return;
+      el.remove();
+    });
+  };
+  cleanInjected();
+  new MutationObserver(cleanInjected).observe(document.body, { childList: true });
+  setInterval(cleanInjected, 300);
+})();
+</script>
   </body>
 </html>
