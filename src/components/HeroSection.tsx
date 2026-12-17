@@ -2,7 +2,8 @@ import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
-import { HeroBackgroundVideo } from './HeroBackgroundVideo';
+import { VIDEO_WATERFALL_PRIORITY } from '../utils/videoWaterfall';
+import { WaterfallVideo } from './WaterfallVideo';
 
 interface HeroSectionProps {
   lang: Language;
@@ -28,9 +29,12 @@ export function HeroSection({
     >
       {/* Background Architectural Showreel Video */}
       <div className="absolute inset-0 z-0 pointer-events-none select-none">
-        <HeroBackgroundVideo
+        <WaterfallVideo
+          id="hero"
+          priority={VIDEO_WATERFALL_PRIORITY.hero}
           asset={SITE_CONFIG.videos.hero}
           lang={lang}
+          bgClassName="bg-[#18201F]"
           className="scale-[1.01]"
         />
         {/* Measured Architectural Gradient Scrim ensuring high legibility */}

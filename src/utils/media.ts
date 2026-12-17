@@ -4,8 +4,6 @@ export interface OptimizedImageSources {
   fallback: string;
 }
 
-export const HERO_READY_EVENT = 'zawaya:hero-video-ready';
-
 /**
  * Maps local /assets/aistudio/*.jpg project & service photos to their
  * high-clarity responsive WebP derivatives (800w + 1600w) while keeping
@@ -35,29 +33,10 @@ export function buildWebpSrcSet(sources: OptimizedImageSources): string | undefi
 }
 
 /**
- * Returns true if the user's browser explicitly requested data saving,
- * so background speculative warmups can be skipped without affecting
- * full-quality on-demand playback.
+ * Returns true if the user's browser explicitly requested data saving.
  */
 export function isSaveDataEnabled(
   connection?: { saveData?: boolean } | null
 ): boolean {
   return Boolean(connection?.saveData);
-}
-
-/**
- * Notifies secondary SmartVideo instances that the Hero video has painted
- * its first frame, allowing full-1080p background buffering to begin cleanly.
- */
-export function signalHeroVideoReady(): void {
-  if (typeof window === 'undefined') return;
-  (window as Window & { __zawayaHeroReady?: boolean }).__zawayaHeroReady = true;
-  window.dispatchEvent(new CustomEvent(HERO_READY_EVENT));
-}
-
-export function isHeroVideoAlreadyReady(): boolean {
-  if (typeof window === 'undefined') return false;
-  return Boolean(
-    (window as Window & { __zawayaHeroReady?: boolean }).__zawayaHeroReady
-  );
 }

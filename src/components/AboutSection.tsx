@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
-import { EagerCardVideo } from './EagerCardVideo';
-import { SmartVideo } from './SmartVideo';
+import {
+  VIDEO_WATERFALL_PRIORITY,
+  type WaterfallVideoId,
+} from '../utils/videoWaterfall';
+import { WaterfallVideo } from './WaterfallVideo';
 
 interface AboutSectionProps {
   lang: Language;
@@ -15,6 +18,13 @@ const CARD_VIDEO_MAP = {
   commercial: SITE_CONFIG.videos.commercial,
   execution: SITE_CONFIG.videos.execution,
 } as const;
+
+const CARD_WATERFALL_IDS: readonly WaterfallVideoId[] = [
+  'card-1',
+  'card-2',
+  'card-3',
+  'card-4',
+];
 
 export function AboutSection({ lang, copy }: AboutSectionProps) {
   return (
@@ -33,7 +43,7 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
           </h2>
         </div>
 
-        {/* Main Featured Showcase Video Card + Editorial Narrative */}
+        {/* Main Featured Showcase Video Card + Editorial Narrative (Priority 1) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -42,7 +52,12 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
           className="bg-white border border-[#202A29]/10 rounded-sm overflow-hidden mb-16 lg:mb-20"
         >
           <div className="relative aspect-[16/9] lg:aspect-[21/9] w-full bg-[#202A29] overflow-hidden">
-            <SmartVideo asset={SITE_CONFIG.videos.aboutMain} lang={lang} />
+            <WaterfallVideo
+              id="about-main"
+              priority={VIDEO_WATERFALL_PRIORITY['about-main']}
+              asset={SITE_CONFIG.videos.aboutMain}
+              lang={lang}
+            />
             <div
               aria-hidden="true"
               className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#18201F]/70 to-transparent"
@@ -70,41 +85,36 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
           </div>
         </motion.div>
 
-        {/* Four Distinct Discipline Video Cards */}
+        {/* Four Distinct Discipline Video Cards (Priorities 2, 3, 4, 5) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          {copy.cards.map((card, index) => (
-            <motion.article
-              key={card.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{
-                duration: 0.55,
-                delay: index * 0.07,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="group bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#B49A72]/60"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#202A29]">
-                {index === 0 ? (
-                  <SmartVideo
+          {copy.cards.map((card, index) => {
+            const waterfallId = CARD_WATERFALL_IDS[index] ?? 'card-4';
+            return (
+              <motion.article
+                key={card.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{
+                  duration: 0.55,
+                  delay: index * 0.07,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#B49A72]/60"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#202A29]">
+                  <WaterfallVideo
+                    id={waterfallId}
+                    priority={VIDEO_WATERFALL_PRIORITY[waterfallId]}
                     asset={CARD_VIDEO_MAP[card.id]}
                     lang={lang}
                     className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
-                ) : (
-                  <EagerCardVideo
-                    asset={CARD_VIDEO_MAP[card.id]}
-                    lang={lang}
-                    queueIndex={index - 1}
-                    className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#18201F]/45 via-transparent to-transparent"
                   />
-                )}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#18201F]/45 via-transparent to-transparent"
-                />
-              </div>
+                </div>
 
               <div className="p-7 sm:p-8 flex-1 flex flex-col">
                 <div className="flex items-baseline gap-3 mb-3">
@@ -123,7 +133,8 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
                 </p>
               </div>
             </motion.article>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

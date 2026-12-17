@@ -16,6 +16,7 @@ import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { ZawayaAssistant } from './components/ZawayaAssistant';
+import { VideoWaterfallProvider } from './context/VideoWaterfallContext';
 
 const loadPortfolioLightbox = () =>
   import('./components/PortfolioLightbox').then((m) => ({
@@ -219,6 +220,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <VideoWaterfallProvider>
       <div className="min-h-screen bg-[#F8F7F3] text-[#292B29] flex flex-col">
         <Navbar
           lang={lang}
@@ -308,6 +310,7 @@ export default function App() {
           whatsappCopy={copy.floatingWhatsapp}
         />
       </div>
+      </VideoWaterfallProvider>
     </MotionConfig>
   );
 }
