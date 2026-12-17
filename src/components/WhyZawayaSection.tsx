@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
 import type { SiteCopy } from '../data/translations';
+import { Reveal } from './Reveal';
 
 interface WhyZawayaSectionProps {
   copy: SiteCopy['why'];
@@ -9,7 +9,7 @@ export function WhyZawayaSection({ copy }: WhyZawayaSectionProps) {
   return (
     <section
       id="why-zawaya"
-      className="py-24 lg:py-32 bg-white border-y border-[#202A29]/8 text-[#292B29]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-white border-y border-[#202A29]/8 text-[#292B29]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14 lg:mb-18">
@@ -30,16 +30,11 @@ export function WhyZawayaSection({ copy }: WhyZawayaSectionProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {copy.items.map((item, idx) => (
-            <motion.article
+            <Reveal
               key={item.number}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{
-                duration: 0.45,
-                delay: idx * 0.05,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              as="article"
+              durationMs={450}
+              delayMs={idx * 50}
               className="p-8 bg-[#F8F7F3] border border-[#202A29]/10 rounded-sm flex flex-col justify-between transition-colors duration-200 hover:border-[#B49A72]/70"
             >
               <div>
@@ -59,7 +54,7 @@ export function WhyZawayaSection({ copy }: WhyZawayaSectionProps) {
                   {item.description}
                 </p>
               </div>
-            </motion.article>
+            </Reveal>
           ))}
         </div>
       </div>

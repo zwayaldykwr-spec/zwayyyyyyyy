@@ -1,8 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
-import type { Language } from './data/siteConfig';
+import { SITE_CONFIG, type Language } from './data/siteConfig';
 import type { PortfolioProject } from './data/projects';
 import { TRANSLATIONS } from './data/translations';
+import { isSaveDataEnabled } from './utils/media';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -128,21 +128,40 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Pre-warm lazy chunks silently during browser idle time for zero-delay transitions
+  // Pre-warm lazy chunks and lightweight AVIF posters silently during browser idle time
   useEffect(() => {
     const warm = () => {
       void loadPortfolioLightbox();
       void loadAllProjectsPage();
+
+      const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean };
+      };
+      if (isSaveDataEnabled(nav.connection)) return;
+
+      const posterUrls = [
+        SITE_CONFIG.videos.aboutMain.posterAvif,
+        SITE_CONFIG.videos.architecture.posterAvif,
+        SITE_CONFIG.videos.interior.posterAvif,
+        SITE_CONFIG.videos.commercial.posterAvif,
+        SITE_CONFIG.videos.execution.posterAvif,
+      ].filter((u): u is string => Boolean(u));
+
+      for (const url of posterUrls) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      }
     };
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(warm, { timeout: 2500 });
+      const id = win.requestIdleCallback(warm, { timeout: 2200 });
       return () => win.cancelIdleCallback?.(id);
     }
-    const timer = globalThis.setTimeout(warm, 1500);
+    const timer = globalThis.setTimeout(warm, 1400);
     return () => globalThis.clearTimeout(timer);
   }, []);
 
@@ -219,8 +238,7 @@ export default function App() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
-      <VideoWaterfallProvider>
+    <VideoWaterfallProvider>
       <div className="min-h-screen bg-[#F8F7F3] text-[#292B29] flex flex-col">
         <Navbar
           lang={lang}
@@ -310,7 +328,6 @@ export default function App() {
           whatsappCopy={copy.floatingWhatsapp}
         />
       </div>
-      </VideoWaterfallProvider>
-    </MotionConfig>
+    </VideoWaterfallProvider>
   );
 }

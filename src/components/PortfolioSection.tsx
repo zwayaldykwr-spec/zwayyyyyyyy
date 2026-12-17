@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Expand } from 'lucide-react';
-import { motion } from 'framer-motion';
 import type { Language } from '../data/siteConfig';
 import {
   PORTFOLIO_CATEGORIES,
@@ -10,7 +9,8 @@ import {
 } from '../data/projects';
 import type { SiteCopy } from '../data/translations';
 import { filterPortfolioProjects } from '../utils/consultation';
-import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
+import { OptimizedPicture } from './OptimizedPicture';
+import { Reveal } from './Reveal';
 
 interface PortfolioSectionProps {
   lang: Language;
@@ -44,7 +44,7 @@ export function PortfolioSection({
   return (
     <section
       id="portfolio"
-      className="py-24 lg:py-32 bg-[#F8F7F3] text-[#292B29]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-[#F8F7F3] text-[#292B29]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         {/* Header Row */}
@@ -120,13 +120,10 @@ export function PortfolioSection({
                 )?.label[lang] || '';
 
               return (
-                <motion.article
+                <Reveal
                   key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  as="article"
+                  durationMs={450}
                   className={`${colSpanClass} group bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#B49A72]/70`}
                 >
                   <button
@@ -135,31 +132,13 @@ export function PortfolioSection({
                     aria-label={`${copy.viewProject}: ${project.title[lang]}`}
                     className="relative w-full h-[270px] sm:h-[340px] lg:h-[390px] bg-[#EAE4D9] overflow-hidden text-start cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B49A72]"
                   >
-                    {(() => {
-                      const imgSources = getOptimizedImageSources(
-                        project.images[0].src
-                      );
-                      const webpSrcSet = buildWebpSrcSet(imgSources);
-                      return (
-                        <picture className="block w-full h-full">
-                          {webpSrcSet && (
-                            <source
-                              type="image/webp"
-                              srcSet={webpSrcSet}
-                              sizes="(max-width: 768px) 100vw, 55vw"
-                            />
-                          )}
-                          <img
-                            src={imgSources.fallback}
-                            alt={project.images[0].alt[lang]}
-                            loading={idx < 2 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                          />
-                        </picture>
-                      );
-                    })()}
+                    <OptimizedPicture
+                      src={project.images[0].src}
+                      alt={project.images[0].alt[lang]}
+                      sizes="(max-width: 768px) 100vw, 55vw"
+                      loading={idx < 2 ? 'eager' : 'lazy'}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
                     <div
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-[#18201F]/70 via-[#18201F]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
@@ -193,7 +172,7 @@ export function PortfolioSection({
                       </p>
                     </div>
                   </div>
-                </motion.article>
+                </Reveal>
               );
             })}
           </div>

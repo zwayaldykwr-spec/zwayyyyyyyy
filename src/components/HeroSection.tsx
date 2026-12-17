@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
 import { VIDEO_WATERFALL_PRIORITY } from '../utils/videoWaterfall';
+import { Reveal } from './Reveal';
 import { WaterfallVideo } from './WaterfallVideo';
 
 interface HeroSectionProps {
@@ -53,12 +53,7 @@ export function HeroSection({
 
       {/* Main Editorial Hero Content */}
       <div className="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl"
-        >
+        <Reveal immediate className="max-w-3xl">
           <p className="text-xs sm:text-sm font-medium tracking-[0.08em] text-[#CBB694] mb-5">
             {copy.kicker}
           </p>
@@ -104,7 +99,7 @@ export function HeroSection({
               </span>
             ))}
           </div>
-        </motion.div>
+        </Reveal>
       </div>
 
       {/* Bottom Scroll Indicator (Centered cleanly away from bottom-corner floating buttons) */}

@@ -6,7 +6,8 @@ import {
   type PortfolioProject,
 } from '../data/projects';
 import type { SiteCopy } from '../data/translations';
-import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
+import { getOptimizedImageSources } from '../utils/media';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface PortfolioLightboxProps {
   project: PortfolioProject | null;
@@ -29,6 +30,20 @@ export function PortfolioLightbox({
   useEffect(() => {
     setImageIndex(0);
   }, [project?.id]);
+
+  // Silently preload adjacent slides when viewing multi-image projects for 0ms arrow transitions
+  useEffect(() => {
+    if (!project || project.images.length <= 1) return;
+    const total = project.images.length;
+    const nextIdx = (imageIndex + 1) % total;
+    const prevIdx = (imageIndex - 1 + total) % total;
+    for (const idx of new Set([nextIdx, prevIdx])) {
+      const sources = getOptimizedImageSources(project.images[idx].src);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = sources.avif1600 || sources.webp1600 || sources.fallback;
+    }
+  }, [project, imageIndex]);
 
   useEffect(() => {
     if (!project) return;
@@ -118,28 +133,17 @@ export function PortfolioLightbox({
             touchStartX.current = null;
           }}
         >
-          {(() => {
-            const activeSources = getOptimizedImageSources(activeImage.src);
-            const webpSrcSet = buildWebpSrcSet(activeSources);
-            return (
-              <picture className="contents">
-                {webpSrcSet && (
-                  <source
-                    type="image/webp"
-                    srcSet={webpSrcSet}
-                    sizes="(max-width: 768px) 95vw, 75vw"
-                  />
-                )}
-                <img
-                  src={activeSources.fallback}
-                  alt={activeImage.alt[lang]}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="max-h-[56vh] lg:max-h-[72vh] w-auto max-w-full object-contain rounded-xs"
-                />
-              </picture>
-            );
-          })()}
+          <OptimizedPicture
+            src={activeImage.src}
+            alt={activeImage.alt[lang]}
+            sizes="(max-width: 768px) 95vw, 75vw"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            pictureClassName="contents"
+            disablePlaceholder
+            className="max-h-[56vh] lg:max-h-[72vh] w-auto max-w-full object-contain rounded-xs"
+          />
 
           {activeImage.caption && (
             <p className="mt-4 text-xs sm:text-sm text-[#EAE4D9]/80 text-center">
@@ -189,27 +193,14 @@ export function PortfolioLightbox({
                         : 'border-transparent opacity-55 hover:opacity-85'
                     }`}
                   >
-                    {(() => {
-                      const thumbSources = getOptimizedImageSources(img.src);
-                      return (
-                        <picture className="block w-full h-full">
-                          {thumbSources.webp800 && (
-                            <source
-                              type="image/webp"
-                              srcSet={thumbSources.webp800}
-                            />
-                          )}
-                          <img
-                            src={thumbSources.fallback}
-                            alt={img.alt[lang]}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                        </picture>
-                      );
-                    })()}
+                    <OptimizedPicture
+                      src={img.src}
+                      alt={img.alt[lang]}
+                      sizes="64px"
+                      thumbnailOnly
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>

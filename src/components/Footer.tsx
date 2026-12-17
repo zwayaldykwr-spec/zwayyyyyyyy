@@ -35,7 +35,7 @@ export function Footer({
   ];
 
   return (
-    <footer className="bg-[#202A29] text-[#EAE4D9] border-t border-white/10">
+    <footer className="zawaya-cv-section bg-[#202A29] text-[#EAE4D9] border-t border-white/10">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-16 pb-12 lg:pt-20 lg:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10 pb-14 border-b border-white/12">
           {/* Brand Column */}

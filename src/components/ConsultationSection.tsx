@@ -94,7 +94,7 @@ export function ConsultationSection({
   return (
     <section
       id="consultation"
-      className="py-24 lg:py-32 bg-[#EAE4D9]/55 border-b border-[#202A29]/8 text-[#292B29]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-[#EAE4D9]/55 border-b border-[#202A29]/8 text-[#292B29]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">

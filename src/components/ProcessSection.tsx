@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
 import type { SiteCopy } from '../data/translations';
+import { Reveal } from './Reveal';
 
 interface ProcessSectionProps {
   copy: SiteCopy['process'];
@@ -9,7 +9,7 @@ export function ProcessSection({ copy }: ProcessSectionProps) {
   return (
     <section
       id="process"
-      className="py-24 lg:py-32 bg-[#202A29] text-[#F8F7F3]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-[#202A29] text-[#F8F7F3]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         <div className="max-w-3xl mb-16 lg:mb-20">
@@ -34,16 +34,11 @@ export function ProcessSection({ copy }: ProcessSectionProps) {
 
           <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
             {copy.steps.map((step, idx) => (
-              <motion.li
+              <Reveal
                 key={step.number}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.08,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                as="li"
+                durationMs={500}
+                delayMs={idx * 80}
                 className="relative flex flex-col"
               >
                 {/* Node Marker */}
@@ -65,7 +60,7 @@ export function ProcessSection({ copy }: ProcessSectionProps) {
                 <p className="text-sm leading-[1.85] text-[#EAE4D9]/75">
                   {step.description}
                 </p>
-              </motion.li>
+              </Reveal>
             ))}
           </ol>
         </div>

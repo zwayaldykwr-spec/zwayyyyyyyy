@@ -22,6 +22,7 @@ export interface VideoAsset {
   src: string;
   poster: string;
   posterWebp?: string;
+  posterAvif?: string;
   fallbackImage: string;
   alt: LocalizedText;
 }
@@ -76,6 +77,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/hero/zawaya-hero.mp4',
       poster: '/assets/videos/hero/poster.jpg',
       posterWebp: '/assets/videos/hero/poster.webp',
+      posterAvif: '/assets/videos/hero/poster.avif',
       fallbackImage: '/assets/aistudio/1797288676761_232917b0.jpg',
       alt: {
         ar: 'عرض مرئي لمشاريع مؤسسة زوايا في التصميم الداخلي والمعماري وتنفيذ الديكور',
@@ -86,6 +88,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/about/zawaya-showcase.mp4',
       poster: '/assets/videos/about/poster.jpg',
       posterWebp: '/assets/videos/about/poster.webp',
+      posterAvif: '/assets/videos/about/poster.avif',
       fallbackImage: '/assets/aistudio/1797289029090_1cb731d4.jpg',
       alt: {
         ar: 'مقتطفات من أعمال مؤسسة زوايا للديكور والتصميم الهندسي',
@@ -96,6 +99,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/architecture/architecture.mp4',
       poster: '/assets/videos/architecture/poster.jpg',
       posterWebp: '/assets/videos/architecture/poster.webp',
+      posterAvif: '/assets/videos/architecture/poster.avif',
       fallbackImage: '/assets/aistudio/FB_IMG_1797286393973_1d6b8ea5.jpg',
       alt: {
         ar: 'التصميم المعماري والهندسي للفلل والمباني والواجهات وتنسيق المواقع',
@@ -106,6 +110,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/interior/interior.mp4',
       poster: '/assets/videos/interior/poster.jpg',
       posterWebp: '/assets/videos/interior/poster.webp',
+      posterAvif: '/assets/videos/interior/poster.avif',
       fallbackImage: '/assets/aistudio/1797289141131_6dcdbbfe.jpg',
       alt: {
         ar: 'التصميم الداخلي والديكور للمجالس وغرف النوم والمساحات السكنية',
@@ -116,6 +121,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/commercial/commercial.mp4',
       poster: '/assets/videos/commercial/poster.jpg',
       posterWebp: '/assets/videos/commercial/poster.webp',
+      posterAvif: '/assets/videos/commercial/poster.avif',
       fallbackImage: '/assets/aistudio/1797289645543_e3a7a4f8.jpg',
       alt: {
         ar: 'التصميم التجاري للمحلات والمعارض والكافيهات والمكاتب',
@@ -126,6 +132,7 @@ export const SITE_CONFIG = {
       src: '/assets/videos/execution/execution.mp4',
       poster: '/assets/videos/execution/poster.jpg',
       posterWebp: '/assets/videos/execution/poster.webp',
+      posterAvif: '/assets/videos/execution/poster.avif',
       fallbackImage: '/assets/aistudio/1797288729221_94a12205.jpg',
       alt: {
         ar: 'تنفيذ المشاريع والتشطيبات والرخام والإضاءة والإشراف الهندسي',

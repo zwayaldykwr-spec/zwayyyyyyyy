@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
 import {
   VIDEO_WATERFALL_PRIORITY,
   type WaterfallVideoId,
 } from '../utils/videoWaterfall';
+import { Reveal } from './Reveal';
 import { WaterfallVideo } from './WaterfallVideo';
 
 interface AboutSectionProps {
@@ -44,11 +44,8 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
         </div>
 
         {/* Main Featured Showcase Video Card + Editorial Narrative (Priority 1) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        <Reveal
+          durationMs={600}
           className="bg-white border border-[#202A29]/10 rounded-sm overflow-hidden mb-16 lg:mb-20"
         >
           <div className="relative aspect-[16/9] lg:aspect-[21/9] w-full bg-[#202A29] overflow-hidden">
@@ -83,23 +80,18 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
               ))}
             </div>
           </div>
-        </motion.div>
+        </Reveal>
 
         {/* Four Distinct Discipline Video Cards (Priorities 2, 3, 4, 5) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {copy.cards.map((card, index) => {
             const waterfallId = CARD_WATERFALL_IDS[index] ?? 'card-4';
             return (
-              <motion.article
+              <Reveal
                 key={card.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{
-                  duration: 0.55,
-                  delay: index * 0.07,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                as="article"
+                durationMs={550}
+                delayMs={index * 70}
                 className="group bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#B49A72]/60"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#202A29]">
@@ -116,23 +108,23 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
                   />
                 </div>
 
-              <div className="p-7 sm:p-8 flex-1 flex flex-col">
-                <div className="flex items-baseline gap-3 mb-3">
-                  <span className="text-xs font-semibold tracking-widest text-[#B49A72] tabular-nums">
-                    {card.number}
-                  </span>
-                  <span aria-hidden="true" className="text-[#202A29]/20">
-                    /
-                  </span>
-                  <h3 className="text-xl font-semibold text-[#202A29]">
-                    {card.title}
-                  </h3>
+                <div className="p-7 sm:p-8 flex-1 flex flex-col">
+                  <div className="flex items-baseline gap-3 mb-3">
+                    <span className="text-xs font-semibold tracking-widest text-[#B49A72] tabular-nums">
+                      {card.number}
+                    </span>
+                    <span aria-hidden="true" className="text-[#202A29]/20">
+                      /
+                    </span>
+                    <h3 className="text-xl font-semibold text-[#202A29]">
+                      {card.title}
+                    </h3>
+                  </div>
+                  <p className="text-[15px] leading-[1.85] text-[#85847E]">
+                    {card.description}
+                  </p>
                 </div>
-                <p className="text-[15px] leading-[1.85] text-[#85847E]">
-                  {card.description}
-                </p>
-              </div>
-            </motion.article>
+              </Reveal>
             );
           })}
         </div>

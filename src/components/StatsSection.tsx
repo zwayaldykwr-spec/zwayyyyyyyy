@@ -107,7 +107,7 @@ export function StatsSection({ lang, copy }: StatsSectionProps) {
       ref={sectionRef}
       id="impact"
       aria-labelledby="impact-heading"
-      className="py-20 lg:py-28 bg-[#202A29] text-[#F8F7F3] relative overflow-hidden"
+      className="zawaya-cv-section py-20 lg:py-28 bg-[#202A29] text-[#F8F7F3] relative overflow-hidden"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-12 border-b border-white/12">

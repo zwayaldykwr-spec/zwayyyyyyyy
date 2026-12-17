@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
-import { motion } from 'framer-motion';
 import type { Language } from '../data/siteConfig';
 import { SERVICE_CATEGORIES } from '../data/services';
 import type { SiteCopy } from '../data/translations';
-import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
+import { OptimizedPicture } from './OptimizedPicture';
+import { Reveal } from './Reveal';
 
 interface ServicesSectionProps {
   lang: Language;
@@ -23,7 +23,7 @@ export function ServicesSection({
   return (
     <section
       id="services"
-      className="py-24 lg:py-32 bg-[#EAE4D9]/55 border-y border-[#202A29]/8 text-[#292B29]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-[#EAE4D9]/55 border-y border-[#202A29]/8 text-[#292B29]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         {/* Header */}
@@ -48,16 +48,11 @@ export function ServicesSection({
           {SERVICE_CATEGORIES.map((category, idx) => {
             const isExpanded = expandedId === category.id;
             return (
-              <motion.article
+              <Reveal
                 key={category.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.05,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
+                as="article"
+                durationMs={500}
+                delayMs={idx * 50}
                 className={`bg-white border rounded-sm overflow-hidden transition-colors duration-200 ${
                   isExpanded
                     ? 'border-[#202A29]/25'
@@ -67,29 +62,13 @@ export function ServicesSection({
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   {/* Visual Media Panel */}
                   <div className="lg:col-span-4 relative min-h-[240px] lg:min-h-full bg-[#202A29] overflow-hidden">
-                    {(() => {
-                      const imgSources = getOptimizedImageSources(category.image);
-                      const webpSrcSet = buildWebpSrcSet(imgSources);
-                      return (
-                        <picture className="block w-full h-full">
-                          {webpSrcSet && (
-                            <source
-                              type="image/webp"
-                              srcSet={webpSrcSet}
-                              sizes="(max-width: 1024px) 100vw, 34vw"
-                            />
-                          )}
-                          <img
-                            src={imgSources.fallback}
-                            alt={category.imageAlt[lang]}
-                            loading={idx === 0 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                          />
-                        </picture>
-                      );
-                    })()}
+                    <OptimizedPicture
+                      src={category.image}
+                      alt={category.imageAlt[lang]}
+                      sizes="(max-width: 1024px) 100vw, 34vw"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                    />
                   </div>
 
                   {/* Content & Interactive Details */}
@@ -179,7 +158,7 @@ export function ServicesSection({
                     </div>
                   </div>
                 </div>
-              </motion.article>
+              </Reveal>
             );
           })}
         </div>

@@ -9,7 +9,7 @@ import {
 } from '../data/projects';
 import type { SiteCopy } from '../data/translations';
 import { filterPortfolioProjects } from '../utils/consultation';
-import { buildWebpSrcSet, getOptimizedImageSources } from '../utils/media';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface AllProjectsPageProps {
   lang: Language;
@@ -127,7 +127,7 @@ export function AllProjectsPage({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filtered.map((project) => {
+            {filtered.map((project, idx) => {
               const catLabel =
                 PORTFOLIO_CATEGORIES.find(
                   (c) => c.id === project.primaryCategory
@@ -144,31 +144,13 @@ export function AllProjectsPage({
                     aria-label={`${copy.viewProject}: ${project.title[lang]}`}
                     className="relative aspect-[4/3] w-full bg-[#EAE4D9] overflow-hidden cursor-pointer"
                   >
-                    {(() => {
-                      const imgSources = getOptimizedImageSources(
-                        project.images[0].src
-                      );
-                      const webpSrcSet = buildWebpSrcSet(imgSources);
-                      return (
-                        <picture className="block w-full h-full">
-                          {webpSrcSet && (
-                            <source
-                              type="image/webp"
-                              srcSet={webpSrcSet}
-                              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            />
-                          )}
-                          <img
-                            src={imgSources.fallback}
-                            alt={project.images[0].alt[lang]}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                          />
-                        </picture>
-                      );
-                    })()}
+                    <OptimizedPicture
+                      src={project.images[0].src}
+                      alt={project.images[0].alt[lang]}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
                     <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#18201F]/85 text-white rounded-sm opacity-0 group-hover:opacity-100 transition-opacity">
                       <Expand className="w-3.5 h-3.5 text-[#B49A72]" aria-hidden="true" />
                       <span>{copy.viewProject}</span>

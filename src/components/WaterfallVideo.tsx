@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Language, VideoAsset } from '../data/siteConfig';
+import { getImagePlaceholder } from '../data/imagePlaceholders';
 import { useVideoWaterfall } from '../context/VideoWaterfallContext';
 
 interface WaterfallVideoProps {
@@ -14,8 +15,9 @@ interface WaterfallVideoProps {
 /**
  * Unified, always-visible video component powered by the strict 0 -> 5 Video Waterfall:
  * - Always renders <video> at opacity: 1 with src attached cleanly (never hidden behind opacity: 0).
- * - Always renders a matching background color + full-bleed Poster (<picture> WebP + JPEG fallback)
- *   behind <video> so cards look complete immediately even on slow internet connections.
+ * - Always renders a matching background color + instant 0ms LQIP + full-bleed AVIF/WebP Poster
+ *   behind <video> (without duplicating a heavy poster.jpg download on <video>) so frames look
+ *   complete immediately even on extremely slow internet connections.
  * - Uses useVideoWaterfall for strict sequential preloading (Hero -> About Us -> Card 1..4)
  *   and never calls video.load() more than once per video ID.
  * - Uses a single IntersectionObserver (rootMargin: "300px 0px") to instantly promote fast-scrolled
@@ -41,6 +43,7 @@ export function WaterfallVideo({
   });
   const [isInViewport, setIsInViewport] = useState(isHero);
   const [posterSrc, setPosterSrc] = useState(asset.poster);
+  const lqipPlaceholder = getImagePlaceholder(asset.poster);
 
   const {
     preloadMode,
@@ -254,8 +257,22 @@ export function WaterfallVideo({
       data-video-preload={preloadMode}
       className={`zawaya-video-gpu relative w-full h-full overflow-hidden ${bgClassName} pointer-events-none select-none`}
     >
-      {/* Matching Background + Instant Poster Layer behind <video> for slow-network safety */}
-      <picture className="block w-full h-full">
+      {/* Matching Background + Instant 0ms LQIP + Ultra-Light AVIF/WebP Poster behind <video> */}
+      <picture
+        className="block w-full h-full"
+        style={
+          lqipPlaceholder
+            ? {
+                backgroundImage: `url("${lqipPlaceholder}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : undefined
+        }
+      >
+        {asset.posterAvif && (
+          <source srcSet={asset.posterAvif} type="image/avif" />
+        )}
         {asset.posterWebp && (
           <source srcSet={asset.posterWebp} type="image/webp" />
         )}
@@ -263,7 +280,7 @@ export function WaterfallVideo({
           src={posterSrc}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
-          loading={isHero ? 'eager' : 'lazy'}
+          loading={priority <= 1 ? 'eager' : 'lazy'}
           decoding={isHero ? 'sync' : 'async'}
           fetchPriority={isHero ? 'high' : undefined}
           onError={() => {
@@ -275,12 +292,11 @@ export function WaterfallVideo({
         />
       </picture>
 
-      {/* Always-visible Video Layer (opacity: 1 at all times, untouched original MP4) */}
+      {/* Always-visible Video Layer (opacity: 1 at all times, untouched original 1080p MP4) */}
       {!hasError && !reducedMotion && (
         <video
           ref={attachVideoRef}
           src={asset.src}
-          poster={posterSrc}
           autoPlay={isHero || isUnlocked}
           loop
           muted

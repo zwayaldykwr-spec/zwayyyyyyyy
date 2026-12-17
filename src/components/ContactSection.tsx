@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
@@ -11,11 +12,34 @@ interface ContactSectionProps {
 
 export function ContactSection({ lang, copy }: ContactSectionProps) {
   const whatsappLink = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage[lang]);
+  const mapWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+
+  // Mount Google Maps iframe only when user scrolls within 450px so 1.5MB+ third-party assets never compete with initial paint
+  useEffect(() => {
+    if (shouldLoadMap) return;
+    const node = mapWrapperRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '450px 0px', threshold: 0.01 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   return (
     <section
       id="contact"
-      className="py-24 lg:py-32 bg-[#F8F7F3] text-[#292B29]"
+      className="zawaya-cv-section py-24 lg:py-32 bg-[#F8F7F3] text-[#292B29]"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8">
         <div className="max-w-3xl mb-14">
@@ -158,18 +182,23 @@ export function ContactSection({ lang, copy }: ContactSectionProps) {
 
           {/* Google Map Panel + Official Google Maps Link */}
           <div className="lg:col-span-7 bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col">
-            <div className="relative flex-1 min-h-[340px] lg:min-h-[460px] bg-[#EAE4D9]">
-              <iframe
-                title={
-                  lang === 'ar'
-                    ? 'موقع مؤسسة زوايا في صنعاء على خرائط Google'
-                    : "ZAWAYA Office Location in Sana'a on Google Maps"
-                }
-                src={`https://maps.google.com/maps?q=${SITE_CONFIG.contact.googleMapsEmbedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full min-h-[340px] lg:min-h-[460px] border-0"
-              />
+            <div
+              ref={mapWrapperRef}
+              className="relative flex-1 min-h-[340px] lg:min-h-[460px] bg-[#EAE4D9]"
+            >
+              {shouldLoadMap && (
+                <iframe
+                  title={
+                    lang === 'ar'
+                      ? 'موقع مؤسسة زوايا في صنعاء على خرائط Google'
+                      : "ZAWAYA Office Location in Sana'a on Google Maps"
+                  }
+                  src={`https://maps.google.com/maps?q=${SITE_CONFIG.contact.googleMapsEmbedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full min-h-[340px] lg:min-h-[460px] border-0"
+                />
+              )}
             </div>
 
             <div className="p-5 sm:p-6 bg-[#202A29] text-[#F8F7F3] flex flex-wrap items-center justify-between gap-4">

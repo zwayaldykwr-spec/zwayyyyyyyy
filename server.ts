@@ -15,14 +15,33 @@ const COMPRESSIBLE_RE =
   /^(text\/|application\/javascript|application\/json|application\/xml|image\/svg\+xml)/i;
 
 const CRITICAL_PRELOAD_LINK_HEADER = [
-  '</assets/videos/hero/poster.webp>; rel=preload; as=image; type="image/webp"; fetchpriority=high',
+  '</assets/videos/hero/poster.avif>; rel=preload; as=image; type="image/avif"; fetchpriority=high',
   '</assets/logo/zawaya-logo.webp>; rel=preload; as=image; type="image/webp"; fetchpriority=high',
 ].join(', ');
 
+interface CachedCompressedResponse {
+  body: Buffer;
+  contentType: string;
+  encoding: 'br' | 'gzip';
+}
+
+const COMPRESSION_CACHE_LIMIT = 128;
+const compressedResponseCache = new Map<string, CachedCompressedResponse>();
+
+function setCompressionCache(key: string, value: CachedCompressedResponse) {
+  if (compressedResponseCache.size >= COMPRESSION_CACHE_LIMIT) {
+    const oldestKey = compressedResponseCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      compressedResponseCache.delete(oldestKey);
+    }
+  }
+  compressedResponseCache.set(key, value);
+}
+
 /**
- * Native Brotli/Gzip response compression for text, JS, CSS, JSON, and SVG.
- * Leaves binary media (MP4, WebP, JPG, PNG) untouched so HTTP 206 byte-range
- * streaming of full-1080p videos remains instant and zero-overhead.
+ * Native Brotli/Gzip response compression with production LRU memory cache for
+ * text, JS, CSS, JSON, and SVG. Leaves binary media (MP4, AVIF, WebP, JPG, PNG)
+ * untouched so HTTP 206 byte-range streaming of full-1080p videos remains instant.
  */
 function smartCompressionMiddleware(
   req: Request,
@@ -41,6 +60,25 @@ function smartCompressionMiddleware(
   if (!useBr && !useGzip) {
     next();
     return;
+  }
+
+  const encodingName: 'br' | 'gzip' = useBr ? 'br' : 'gzip';
+  const cacheKey = isProduction ? `${encodingName}:${req.originalUrl}` : '';
+
+  if (cacheKey) {
+    const cached = compressedResponseCache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Content-Type', cached.contentType);
+      res.setHeader('Content-Encoding', cached.encoding);
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', cached.body.length);
+      if (req.method === 'HEAD') {
+        res.end();
+      } else {
+        res.end(cached.body);
+      }
+      return;
+    }
   }
 
   const originalWrite = res.write.bind(res);
@@ -109,7 +147,16 @@ function smartCompressionMiddleware(
           })
         : zlib.gzipSync(raw, { level: 6 });
 
-      res.setHeader('Content-Encoding', useBr ? 'br' : 'gzip');
+      const contentType = String(res.getHeader('Content-Type') || '');
+      if (cacheKey && contentType && !req.originalUrl.startsWith('/api/')) {
+        setCompressionCache(cacheKey, {
+          body: compressed,
+          contentType,
+          encoding: encodingName,
+        });
+      }
+
+      res.setHeader('Content-Encoding', encodingName);
       res.setHeader('Vary', 'Accept-Encoding');
       res.setHeader('Content-Length', compressed.length);
       return originalEnd(
@@ -137,7 +184,19 @@ async function createServer() {
     next();
   });
 
-  // Serve public media assets with aggressive browser caching & byte-range streaming
+  // Always serve Service Worker fresh with no-cache
+  const swPath = path.resolve(__dirname, 'public/sw.js');
+  app.get('/sw.js', (_req, res, next) => {
+    if (!fs.existsSync(swPath)) {
+      next();
+      return;
+    }
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(swPath);
+  });
+
+  // Serve public media assets with aggressive immutable browser caching & byte-range streaming
   const publicAssetsDir = path.resolve(__dirname, 'public/assets');
   if (fs.existsSync(publicAssetsDir)) {
     app.use(
@@ -146,12 +205,12 @@ async function createServer() {
         etag: true,
         lastModified: true,
         acceptRanges: true,
-        maxAge: '30d',
+        maxAge: '365d',
         setHeaders(res, filePath) {
-          if (/\.(mp4|webp|jpg|jpeg|png|svg|woff2)$/i.test(filePath)) {
+          if (/\.(mp4|avif|webp|jpg|jpeg|png|svg|woff2)$/i.test(filePath)) {
             res.setHeader(
               'Cache-Control',
-              'public, max-age=2592000, stale-while-revalidate=86400'
+              'public, max-age=31536000, immutable'
             );
           }
         },
