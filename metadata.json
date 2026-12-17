@@ -1,0 +1,6 @@
+{
+  "name": "ZAWAYA | زوايا للهندسة والتصميم وتنفيذ الديكور",
+  "description": "الموقع الرسمي لمؤسسة زوايا للهندسة والتصميم وتنفيذ الديكور في صنعاء، اليمن — تصميم معماري، تصميم داخلي وخارجي، تصميم تجاري، تنفيذ وتشطيبات واستشارات هندسية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
