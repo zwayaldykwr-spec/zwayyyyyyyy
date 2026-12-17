@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { SITE_CONFIG, type Language } from '../data/siteConfig';
 import type { SiteCopy } from '../data/translations';
+import { EagerCardVideo } from './EagerCardVideo';
 import { SmartVideo } from './SmartVideo';
 
 interface AboutSectionProps {
@@ -85,11 +86,20 @@ export function AboutSection({ lang, copy }: AboutSectionProps) {
               className="group bg-white border border-[#202A29]/10 rounded-sm overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#B49A72]/60"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#202A29]">
-                <SmartVideo
-                  asset={CARD_VIDEO_MAP[card.id]}
-                  lang={lang}
-                  className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
+                {index === 0 ? (
+                  <SmartVideo
+                    asset={CARD_VIDEO_MAP[card.id]}
+                    lang={lang}
+                    className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <EagerCardVideo
+                    asset={CARD_VIDEO_MAP[card.id]}
+                    lang={lang}
+                    queueIndex={index - 1}
+                    className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                )}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-[#18201F]/45 via-transparent to-transparent"
