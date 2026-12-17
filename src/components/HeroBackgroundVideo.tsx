@@ -49,9 +49,18 @@ export function HeroBackgroundVideo({
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  const [shouldMountVideo, setShouldMountVideo] = useState(false);
-  const [playbackState, setPlaybackState] =
-    useState<HeroVideoPlaybackState>('poster');
+  const [shouldMountVideo, setShouldMountVideo] = useState(() =>
+    shouldAutoLoadHeroVideo({
+      reducedMotion:
+        typeof window !== 'undefined' && Boolean(window.matchMedia)
+          ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          : false,
+      connection: getNetworkConnection(),
+    })
+  );
+  const [playbackState, setPlaybackState] = useState<HeroVideoPlaybackState>(
+    () => (shouldMountVideo ? 'loading' : 'poster')
+  );
   const [posterSrc, setPosterSrc] = useState(asset.poster);
 
   const notifyHeroReadyOnce = useCallback(() => {
@@ -74,8 +83,8 @@ export function HeroBackgroundVideo({
     return () => mediaQuery.removeListener(handleChange);
   }, []);
 
-  // Defer mounting the <video> element until after first paint so HTML, CSS,
-  // Hero copy, and the preloaded Poster render immediately without contention.
+  // Coordinate Hero video loading with reduced-motion / Save-Data and release
+  // below-the-fold video priming only after Hero is ready (or safety timeout).
   useEffect(() => {
     const canAutoLoad = shouldAutoLoadHeroVideo({
       reducedMotion,
@@ -89,22 +98,16 @@ export function HeroBackgroundVideo({
       return;
     }
 
-    let cancelled = false;
-    const rafId = window.requestAnimationFrame(() => {
-      if (cancelled) return;
-      setShouldMountVideo(true);
-      setPlaybackState((prev) => (prev === 'playing' ? prev : 'loading'));
-    });
+    setShouldMountVideo(true);
+    setPlaybackState((prev) => (prev === 'playing' ? prev : 'loading'));
 
     // Safety release so below-the-fold sections are never stalled on ultra-slow links
-    // while giving the Hero video generous priority during initial buffering.
+    // while giving the Hero video full bandwidth priority during initial load.
     const safetyTimer = window.setTimeout(() => {
       notifyHeroReadyOnce();
     }, 4500);
 
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
       window.clearTimeout(safetyTimer);
     };
   }, [reducedMotion, notifyHeroReadyOnce]);
@@ -274,6 +277,17 @@ export function HeroBackgroundVideo({
     return () => observer.disconnect();
   }, [shouldMountVideo, attemptPlay]);
 
+  const handleVideoDataReady = useCallback(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    if (isVideoActivelyPlaying(videoEl)) {
+      setPlaybackState('playing');
+      notifyHeroReadyOnce();
+      return;
+    }
+    attemptPlay();
+  }, [attemptPlay, notifyHeroReadyOnce]);
+
   const handleVideoPlaying = useCallback(() => {
     const videoEl = videoRef.current;
     if (!videoEl || videoEl.paused) return;
@@ -336,7 +350,7 @@ export function HeroBackgroundVideo({
         />
       </picture>
 
-      {/* Background Video Layer: stays completely hidden until genuinely playing */}
+      {/* Background Video Layer: preloads immediately with preload="auto" and fades in smoothly once playing */}
       {shouldMountVideo && !hasFailedRef.current && (
         <video
           ref={attachVideoRef}
@@ -349,16 +363,17 @@ export function HeroBackgroundVideo({
           controls={false}
           disablePictureInPicture
           disableRemotePlayback
-          preload="metadata"
+          preload="auto"
           tabIndex={-1}
           aria-hidden="true"
-          onLoadedMetadata={attemptPlay}
-          onCanPlay={attemptPlay}
+          onLoadedMetadata={handleVideoDataReady}
+          onLoadedData={handleVideoDataReady}
+          onCanPlay={handleVideoDataReady}
           onPlaying={handleVideoPlaying}
           onTimeUpdate={handleTimeUpdate}
           onPause={handleVideoPause}
           onError={handleVideoError}
-          className={`hero-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-opacity duration-500 ${
+          className={`hero-bg-video zawaya-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-opacity duration-500 ${
             isVideoVisible ? 'opacity-100' : 'opacity-0'
           } ${className}`}
         />

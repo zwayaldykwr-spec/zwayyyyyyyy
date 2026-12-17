@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Language, VideoAsset } from '../data/siteConfig';
+import {
+  isVideoActivelyPlaying,
+  shouldHideVideoOnPause,
+} from '../utils/heroVideo';
 import {
   HERO_READY_EVENT,
   isHeroVideoAlreadyReady,
@@ -14,6 +18,16 @@ interface SmartVideoProps {
   priority?: boolean;
 }
 
+/**
+ * Optimized animated video player for below-the-fold sections (and optional priority use):
+ * - Always renders a full-bleed seamless Poster (<picture> WebP + JPEG fallback) inside fixed
+ *   container dimensions so there is zero blank/black screen and zero CLS while buffering.
+ * - Prioritizes Hero bandwidth on initial page load: below-the-fold videos wait until either
+ *   IntersectionObserver detects proximity to viewport (800px) OR Hero signals ready, then
+ *   activate with autoPlay, loop, muted, playsInline, preload="auto".
+ * - Fades the untouched original MP4 smoothly from opacity 0 -> 1 once ready & playing,
+ *   while suppressing native WebKit/iOS Safari play overlays.
+ */
 export function SmartVideo({
   asset,
   lang,
@@ -22,34 +36,49 @@ export function SmartVideo({
 }: SmartVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasLoadedRef = useRef(priority);
+
   const [hasError, setHasError] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [shouldActivate, setShouldActivate] = useState(priority);
   const [isInView, setIsInView] = useState(priority);
-
-  // Full 1080p WebP poster for instant frame-1 paint; always streams untouched 1080p asset.src
-  const activePoster = asset.posterWebp || asset.poster;
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [posterSrc, setPosterSrc] = useState(asset.poster);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePreference = () => setReducedMotion(mediaQuery.matches);
     updatePreference();
-    mediaQuery.addEventListener('change', updatePreference);
-    return () => mediaQuery.removeEventListener('change', updatePreference);
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', updatePreference);
+      return () => mediaQuery.removeEventListener('change', updatePreference);
+    }
+    mediaQuery.addListener(updatePreference);
+    return () => mediaQuery.removeListener(updatePreference);
   }, []);
 
-  // Priority Hero video guarantees hero-ready signal fires even if already cached
-  useEffect(() => {
-    if (!priority) return;
-    const timer = window.setTimeout(() => {
-      signalHeroVideoReady();
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, [priority]);
+  // Synchronous iOS Safari / Chrome muted & inline enforcement on DOM creation
+  const attachVideoRef = useCallback((node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (!node) return;
+    node.defaultMuted = true;
+    node.muted = true;
+    node.playsInline = true;
+    node.controls = false;
+    node.setAttribute('muted', '');
+    node.setAttribute('playsinline', '');
+    node.setAttribute('webkit-playsinline', '');
+    node.setAttribute('x5-playsinline', '');
+    node.setAttribute('disablepictureinpicture', '');
+    node.setAttribute('disableremoteplayback', '');
+  }, []);
 
-  // Staged background priming + wide 1200px viewport pre-buffering:
-  // Once Hero has started smoothly, secondary full-1080p videos pre-buffer silently
-  // so they play instantaneously the moment the user scrolls to them (zero quality drop).
+  // Coordinate below-the-fold loading so Hero gets full initial bandwidth:
+  // Activates immediately when approaching the viewport (800px) OR once Hero is ready.
   useEffect(() => {
     if (priority) {
       setShouldActivate(true);
@@ -75,7 +104,7 @@ export function SmartVideo({
           setIsInView(false);
         }
       },
-      { rootMargin: '1200px 0px', threshold: 0.01 }
+      { rootMargin: '800px 0px', threshold: 0.01 }
     );
 
     observer.observe(node);
@@ -103,18 +132,44 @@ export function SmartVideo({
     };
   }, [priority]);
 
-  const hasLoadedRef = useRef(priority);
+  const attemptPlay = useCallback(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl || hasError || reducedMotion || !shouldActivate || !isInView) {
+      return;
+    }
+
+    videoEl.defaultMuted = true;
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    videoEl.controls = false;
+
+    if (isVideoActivelyPlaying(videoEl)) {
+      setIsVideoReady(true);
+      return;
+    }
+
+    const playPromise = videoEl.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          if (videoRef.current && isVideoActivelyPlaying(videoRef.current)) {
+            setIsVideoReady(true);
+          }
+        })
+        .catch(() => {
+          // Keep seamless Poster visible if autoplay is restricted
+        });
+    }
+  }, [hasError, reducedMotion, shouldActivate, isInView]);
 
   useEffect(() => {
     const videoEl = videoRef.current;
     if (!videoEl || hasError || !shouldActivate) return;
 
-    // Explicit DOM attributes guarantee reliable muted autoplay on iOS Safari and Android Chrome
     videoEl.defaultMuted = true;
     videoEl.muted = true;
-    videoEl.setAttribute('muted', '');
-    videoEl.setAttribute('playsinline', '');
-    videoEl.setAttribute('webkit-playsinline', '');
+    videoEl.playsInline = true;
+    videoEl.controls = false;
 
     if (!hasLoadedRef.current) {
       hasLoadedRef.current = true;
@@ -126,57 +181,115 @@ export function SmartVideo({
       return;
     }
 
-    const playPromise = videoEl.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Poster remains seamlessly visible if the browser defers autoplay
-      });
-    }
-  }, [reducedMotion, hasError, shouldActivate, isInView]);
+    attemptPlay();
+  }, [reducedMotion, hasError, shouldActivate, isInView, attemptPlay]);
 
-  if (hasError || reducedMotion) {
-    return (
-      <img
-        src={activePoster || asset.fallbackImage}
-        alt={asset.alt[lang]}
-        referrerPolicy="no-referrer"
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        className={`w-full h-full object-cover ${className}`}
-      />
-    );
-  }
+  const handleVideoDataReady = useCallback(() => {
+    if (priority) {
+      signalHeroVideoReady();
+    }
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    if (isVideoActivelyPlaying(videoEl)) {
+      setIsVideoReady(true);
+      return;
+    }
+    attemptPlay();
+  }, [priority, attemptPlay]);
+
+  const handleVideoPlaying = useCallback(() => {
+    if (priority) {
+      signalHeroVideoReady();
+    }
+    const videoEl = videoRef.current;
+    if (videoEl && !videoEl.paused) {
+      setIsVideoReady(true);
+    }
+  }, [priority]);
+
+  const handleTimeUpdate = useCallback(() => {
+    if (isVideoReady) return;
+    const videoEl = videoRef.current;
+    if (videoEl && isVideoActivelyPlaying(videoEl)) {
+      setIsVideoReady(true);
+    }
+  }, [isVideoReady]);
+
+  const handleVideoPause = useCallback(() => {
+    const videoEl = videoRef.current;
+    if (videoEl && shouldHideVideoOnPause(videoEl)) {
+      setIsVideoReady(false);
+    }
+  }, []);
 
   return (
-    <div ref={containerRef} className="w-full h-full">
-      <video
-        ref={videoRef}
-        autoPlay={priority}
-        loop
-        muted
-        playsInline
-        preload={priority ? 'auto' : shouldActivate ? 'auto' : 'none'}
-        poster={activePoster}
-        aria-label={asset.alt[lang]}
-        onLoadedData={priority ? () => signalHeroVideoReady() : undefined}
-        onError={() => setHasError(true)}
-        className={`w-full h-full object-cover ${className}`}
-      >
-        {shouldActivate && (
-          <source
-            src={asset.src}
-            type="video/mp4"
-            onError={() => setHasError(true)}
-          />
+    <div
+      ref={containerRef}
+      data-smart-video-state={
+        hasError || reducedMotion
+          ? 'poster'
+          : isVideoReady
+            ? 'playing'
+            : shouldActivate
+              ? 'loading'
+              : 'deferred'
+      }
+      className="relative w-full h-full overflow-hidden bg-[#202A29] pointer-events-none select-none"
+    >
+      {/* Always-present Seamless Poster Layer (WebP primary + JPEG fallback) — Zero CLS */}
+      <picture className="block w-full h-full">
+        {asset.posterWebp && (
+          <source srcSet={asset.posterWebp} type="image/webp" />
         )}
         <img
-          src={activePoster || asset.fallbackImage}
+          src={posterSrc}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
+          loading={priority ? 'eager' : 'lazy'}
           decoding="async"
+          onError={() => {
+            if (posterSrc !== asset.fallbackImage) {
+              setPosterSrc(asset.fallbackImage);
+            }
+          }}
           className={`w-full h-full object-cover ${className}`}
         />
-      </video>
+      </picture>
+
+      {/* Untouched Original MP4 Video Layer: fades smoothly from 0 -> 1 on ready/playing */}
+      {!hasError && !reducedMotion && (
+        <video
+          ref={attachVideoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
+          preload={shouldActivate ? 'auto' : 'metadata'}
+          poster={posterSrc}
+          tabIndex={-1}
+          aria-hidden="true"
+          onLoadedData={handleVideoDataReady}
+          onCanPlay={handleVideoDataReady}
+          onPlaying={handleVideoPlaying}
+          onTimeUpdate={handleTimeUpdate}
+          onPause={handleVideoPause}
+          onError={() => setHasError(true)}
+          className={`zawaya-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-opacity duration-500 ${
+            isVideoReady ? 'opacity-100' : 'opacity-0'
+          } ${className}`}
+        >
+          {shouldActivate && (
+            <source
+              src={asset.src}
+              type="video/mp4"
+              onError={() => setHasError(true)}
+            />
+          )}
+        </video>
+      )}
     </div>
   );
 }

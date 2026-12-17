@@ -80,13 +80,19 @@
   }
 }
 
-/* Suppress iOS Safari native play-button overlay on decorative Hero background video */
+/* Suppress iOS Safari native play-button overlay on decorative background videos */
 .hero-bg-video::-webkit-media-controls,
 .hero-bg-video::-webkit-media-controls-panel,
 .hero-bg-video::-webkit-media-controls-play-button,
 .hero-bg-video::-webkit-media-controls-start-playback-button,
 .hero-bg-video::-webkit-media-controls-overlay-play-button,
-.hero-bg-video::-webkit-media-controls-enclosure {
+.hero-bg-video::-webkit-media-controls-enclosure,
+.zawaya-bg-video::-webkit-media-controls,
+.zawaya-bg-video::-webkit-media-controls-panel,
+.zawaya-bg-video::-webkit-media-controls-play-button,
+.zawaya-bg-video::-webkit-media-controls-start-playback-button,
+.zawaya-bg-video::-webkit-media-controls-overlay-play-button,
+.zawaya-bg-video::-webkit-media-controls-enclosure {
   display: none !important;
   -webkit-appearance: none !important;
   opacity: 0 !important;
