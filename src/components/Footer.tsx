@@ -1,68 +1,97 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
-import { SITE_CONFIG, type Language } from '../data/siteConfig';
-import { SERVICE_CATEGORIES } from '../data/services';
-import type { SiteCopy } from '../data/translations';
+import { SITE_CONFIG } from '../data/siteConfig';
 import { buildWhatsAppUrl } from '../utils/consultation';
+import footerLuxuryBg from '../assets/images/footer_luxury_interior_1797837228918.jpg';
 import { ZawayaLogo } from './ZawayaLogo';
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from './SocialIcons';
 
 interface FooterProps {
-  lang: Language;
-  copy: SiteCopy['footer'];
-  navCopy: SiteCopy['nav'];
-  onNavigateHome: (sectionId?: string) => void;
-  onOpenPortfolioPage: () => void;
+  onNavigateSection: (sectionId: string) => void;
 }
 
-export function Footer({
-  lang,
-  copy,
-  navCopy,
-  onNavigateHome,
-  onOpenPortfolioPage,
-}: FooterProps) {
-  const whatsappLink = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage[lang]);
+/**
+ * Section 7B: Luxury Footer with Official Golden Logo, Sana'a Yemen Branch Details,
+ * and a full-bleed cinematic architectural background image with dark gradient overlay.
+ */
+export function Footer({ onNavigateSection }: FooterProps) {
+  const whatsappUrl = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage.ar);
 
   const quickLinks = [
-    { id: 'hero', label: navCopy.home },
-    { id: 'about', label: navCopy.about },
-    { id: 'services', label: navCopy.services },
-    { id: 'portfolio', label: navCopy.portfolio },
-    { id: 'why-zawaya', label: navCopy.why },
-    { id: 'process', label: navCopy.process },
-    { id: 'consultation', label: navCopy.consultCta },
-    { id: 'contact', label: navCopy.contact },
+    { id: 'hero', label: 'الرئيسية' },
+    { id: 'services', label: 'خدماتنا الرئيسية' },
+    { id: 'sectors', label: 'حلول إبداعية بلا حدود' },
+    { id: 'reviews', label: 'آراء وتقييمات عملائنا' },
+    { id: 'about', label: 'من نحن' },
+    { id: 'stats', label: 'إنجازاتنا' },
   ];
 
   return (
-    <footer className="zawaya-cv-section bg-[#202A29] text-[#EAE4D9] border-t border-white/10">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 pt-16 pb-12 lg:pt-20 lg:pb-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10 pb-14 border-b border-white/12">
-          {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+    <footer
+      id="contact"
+      aria-label="تذييل الموقع وبيانات التواصل — فرع صنعاء، اليمن"
+      className="relative overflow-hidden bg-[#0B0B0D] text-white transition-colors duration-300"
+    >
+      {/* Subtle faded gold hairline divider above footer only */}
+      <div
+        aria-hidden="true"
+        data-testid="footer-top-divider"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-r from-transparent via-amber-500/25 to-transparent h-px"
+      />
+
+      {/* Full-Width Cinematic Architectural Background Image + Black Gradient Overlay */}
+      <div
+        aria-hidden="true"
+        data-testid="footer-bg-layer"
+        className="pointer-events-none absolute inset-0 z-0 select-none"
+      >
+        <img
+          src={footerLuxuryBg}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-center"
+        />
+        {/* Layered black gradient darkening scrim ensuring crisp contrast across all screen sizes */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B0B0D]/92 via-black/74 to-black/92" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.48) 100%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 sm:pt-20 sm:pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/15">
+          {/* Column 1: Official Golden Logo & Brand Narrative */}
+          <div className="lg:col-span-5 flex flex-col items-start">
             <a
               href="#hero"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigateHome('hero');
+                onNavigateSection('hero');
               }}
-              aria-label="ZAWAYA | زوايا"
-              className="inline-block"
+              aria-label="العودة إلى أعلى الصفحة — زوايا"
+              className="inline-flex items-center mb-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] rounded-sm"
             >
-              <ZawayaLogo variant="light" size="lg" />
+              <ZawayaLogo size="lg" showWordmark={false} />
             </a>
 
-            <p className="text-sm leading-[1.9] text-[#EAE4D9]/78 max-w-sm">
-              {copy.description}
+            <p className="text-sm sm:text-[15px] text-white/88 leading-[1.85] max-w-md mb-6">
+              مؤسسة زوايا لتصميم وتنفيذ الديكور والهندسة المعمارية الفاخرة في اليمن.
+              نبتكر مساحات سكنية وتجارية تجمع بين الدقة الهندسية، الفخامة العصرية،
+              والتقنيات الافتراضية الحديثة.
             </p>
 
-            <div className="flex items-center gap-3 pt-2">
+            {/* Social Links */}
+            <div className="flex items-center gap-3">
               <a
-                href={whatsappLink}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp"
-                className="w-10 h-10 rounded-sm border border-white/18 hover:border-[#B49A72] hover:text-[#B49A72] flex items-center justify-center transition-colors"
+                aria-label="واتساب زوايا"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#D4AF37]/40 bg-black/45 backdrop-blur-sm text-white hover:bg-[#D4AF37] hover:text-[#0B0B0D] hover:border-[#D4AF37] transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
@@ -70,8 +99,8 @@ export function Footer({
                 href={SITE_CONFIG.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="w-10 h-10 rounded-sm border border-white/18 hover:border-[#B49A72] hover:text-[#B49A72] flex items-center justify-center transition-colors"
+                aria-label="إنستغرام زوايا"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#D4AF37]/40 bg-black/45 backdrop-blur-sm text-white hover:bg-[#D4AF37] hover:text-[#0B0B0D] hover:border-[#D4AF37] transition-colors"
               >
                 <InstagramIcon className="w-4 h-4" />
               </a>
@@ -79,132 +108,121 @@ export function Footer({
                 href={SITE_CONFIG.contact.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="w-10 h-10 rounded-sm border border-white/18 hover:border-[#B49A72] hover:text-[#B49A72] flex items-center justify-center transition-colors"
+                aria-label="فيسبوك زوايا"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#D4AF37]/40 bg-black/45 backdrop-blur-sm text-white hover:bg-[#D4AF37] hover:text-[#0B0B0D] hover:border-[#D4AF37] transition-colors"
               >
                 <FacebookIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2">
-            <h3 className="text-sm font-semibold text-white mb-5">
-              {copy.quickLinksTitle}
-            </h3>
-            <ul className="space-y-2.5 text-sm text-[#EAE4D9]/75">
-              {quickLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigateHome(link.id);
-                    }}
-                    className="hover:text-[#B49A72] transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenPortfolioPage}
-                  className="text-[#CBB694] hover:text-white transition-colors cursor-pointer"
-                >
-                  {copy.allProjectsLink}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Core Services */}
+          {/* Column 2: Quick Navigation */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white mb-5">
-              {copy.servicesTitle}
+            <h3 className="text-base font-bold text-white mb-5">
+              روابط سريعة
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#EAE4D9]/75">
-              {SERVICE_CATEGORIES.map((category) => (
-                <li key={category.id}>
+            <ul className="space-y-3">
+              {quickLinks.map((item) => (
+                <li key={item.id}>
                   <a
-                    href="#services"
+                    href={`#${item.id}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigateHome('services');
+                      onNavigateSection(item.id);
                     }}
-                    className="hover:text-[#B49A72] transition-colors"
+                    className="text-sm text-white/85 hover:text-[#F3E5AB] transition-colors"
                   >
-                    {category.title[lang]}
+                    {item.label}
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Official Contact Details */}
-          <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white mb-5">
-              {copy.contactTitle}
+          {/* Column 3: Sana'a, Yemen Branch Details */}
+          <div className="lg:col-span-4">
+            <h3 className="text-base font-bold text-white mb-5">
+              فرع صنعاء — اليمن
             </h3>
-            <ul className="space-y-3.5 text-sm text-[#EAE4D9]/80">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#B49A72] shrink-0 mt-1" aria-hidden="true" />
-                <a
-                  href={SITE_CONFIG.contact.googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="leading-relaxed hover:text-[#B49A72] transition-colors"
-                >
-                  {SITE_CONFIG.contact.address[lang]}
-                </a>
+
+            <ul className="space-y-3.5 text-sm text-white/88">
+              <li className="flex items-start gap-3">
+                <MapPin
+                  className="w-4 h-4 text-[#D4AF37] mt-1 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="leading-relaxed">
+                    {SITE_CONFIG.contact.address.ar}
+                  </p>
+                  <a
+                    href={SITE_CONFIG.contact.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block mt-1.5 text-xs font-semibold text-[#F3E5AB] hover:text-[#D4AF37] hover:underline"
+                  >
+                    عرض الموقع على خرائط Google
+                  </a>
+                </div>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#B49A72] shrink-0" aria-hidden="true" />
+
+              <li className="flex items-center gap-3">
+                <Phone
+                  className="w-4 h-4 text-[#D4AF37] shrink-0"
+                  aria-hidden="true"
+                />
                 <a
                   href={`tel:${SITE_CONFIG.contact.phoneTel}`}
                   dir="ltr"
-                  className="hover:text-[#B49A72] transition-colors tabular-nums"
+                  className="hover:text-[#F3E5AB] transition-colors font-medium tabular-nums"
                 >
                   {SITE_CONFIG.contact.phoneDisplay}
                 </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <WhatsAppIcon className="w-4 h-4 text-[#B49A72] shrink-0" />
+                <span aria-hidden="true" className="text-[#D4AF37]/70">
+                  ·
+                </span>
                 <a
-                  href={whatsappLink}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   dir="ltr"
-                  className="hover:text-[#B49A72] transition-colors tabular-nums"
+                  className="hover:text-[#F3E5AB] transition-colors font-medium tabular-nums"
                 >
                   {SITE_CONFIG.contact.whatsappDisplay}
                 </a>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#B49A72] shrink-0" aria-hidden="true" />
+
+              <li className="flex items-center gap-3">
+                <Mail
+                  className="w-4 h-4 text-[#D4AF37] shrink-0"
+                  aria-hidden="true"
+                />
                 <a
                   href={`mailto:${SITE_CONFIG.contact.email}`}
-                  dir="ltr"
-                  className="hover:text-[#B49A72] transition-colors"
+                  className="hover:text-[#F3E5AB] transition-colors"
                 >
                   {SITE_CONFIG.contact.email}
                 </a>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#B49A72] shrink-0" aria-hidden="true" />
-                <span>{SITE_CONFIG.contact.hours[lang]}</span>
+
+              <li className="flex items-center gap-3">
+                <Clock
+                  className="w-4 h-4 text-[#D4AF37] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{SITE_CONFIG.contact.hours.ar}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAE4D9]/60">
-          <p>{copy.copyright}</p>
+        {/* Bottom Quiet Copyright Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/75">
           <p>
-            {SITE_CONFIG.brand.combined} — {SITE_CONFIG.contact.city[lang]},{' '}
-            {SITE_CONFIG.contact.country[lang]}
+            © {new Date().getFullYear()} مؤسسة زوايا لتصميم وتنفيذ الديكور — جميع الحقوق
+            محفوظة.
           </p>
+          <p>صنعاء، الجمهورية اليمنية</p>
         </div>
       </div>
     </footer>

@@ -96,25 +96,25 @@ export function PortfolioLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={project.title[lang]}
-      className="fixed inset-0 z-[70] bg-[#141A19]/94 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 lg:p-10"
+      className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 lg:p-10"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-6xl max-h-[92vh] bg-[#18201F] border border-white/12 rounded-sm overflow-hidden flex flex-col lg:grid lg:grid-cols-12">
+      <div className="relative w-full max-w-6xl max-h-[92vh] bg-[#16161A] border border-[#D4AF37]/30 rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label={copy.close}
-          className="absolute top-4 end-4 z-20 w-10 h-10 rounded-full bg-[#18201F]/80 border border-white/20 text-white hover:border-[#B49A72] hover:text-[#B49A72] flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-4 end-4 z-20 w-10 h-10 rounded-full bg-[#0B0B0D]/80 border border-white/20 text-white hover:border-[#D4AF37] hover:text-[#D4AF37] flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
         {/* Image Stage */}
         <div
-          className="lg:col-span-8 relative bg-[#111716] flex flex-col items-center justify-center min-h-[280px] sm:min-h-[420px] lg:min-h-[600px] p-4 sm:p-6 select-none"
+          className="lg:col-span-8 relative bg-[#0B0B0D] flex flex-col items-center justify-center min-h-[280px] sm:min-h-[420px] lg:min-h-[600px] p-4 sm:p-6 select-none"
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0].clientX;
           }}
@@ -209,9 +209,9 @@ export function PortfolioLightbox({
         </div>
 
         {/* Details Panel */}
-        <div className="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto bg-[#202A29] text-[#F8F7F3] border-t lg:border-t-0 lg:border-s border-white/10">
+        <div className="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto bg-[#16161A] text-white border-t lg:border-t-0 lg:border-s border-white/10">
           <div>
-            <div className="flex items-center gap-2 text-xs text-[#CBB694] mb-3">
+            <div className="flex items-center gap-2 text-xs text-[#D4AF37] mb-3">
               <span>{categoryLabel}</span>
               {hasMultiple && (
                 <>
@@ -227,20 +227,20 @@ export function PortfolioLightbox({
               {project.title[lang]}
             </h3>
 
-            <p className="text-sm sm:text-[15px] leading-[1.85] text-[#EAE4D9]/82 mb-7">
+            <p className="text-sm sm:text-[15px] leading-[1.85] text-[#D4D2CE] mb-7">
               {project.description[lang]}
             </p>
 
             <div className="pt-5 border-t border-white/12">
-              <p className="text-xs font-medium text-[#B49A72] mb-3">
+              <p className="text-xs font-medium text-[#D4AF37] mb-3">
                 {copy.servicesTitle}
               </p>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-[#EAE4D9]/90">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/90">
                 {project.services.map((service, idx) => (
                   <span key={service.en} className="inline-flex items-center gap-2.5">
                     <span>{service[lang]}</span>
                     {idx < project.services.length - 1 && (
-                      <span aria-hidden="true" className="text-[#B49A72]/70">
+                      <span aria-hidden="true" className="text-[#D4AF37]/70">
                         ·
                       </span>
                     )}
@@ -254,7 +254,7 @@ export function PortfolioLightbox({
             <button
               type="button"
               onClick={() => onInquireSimilar(project)}
-              className="w-full py-3.5 px-5 text-sm font-semibold bg-[#B49A72] text-[#18201F] hover:bg-[#c6ae87] rounded-sm transition-colors cursor-pointer"
+              className="w-full py-3.5 px-5 text-sm font-semibold bg-[#D4AF37] text-[#0B0B0D] hover:bg-[#E2BF4C] rounded-xl transition-colors cursor-pointer"
             >
               {copy.inquireSimilar}
             </button>

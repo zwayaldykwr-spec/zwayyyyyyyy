@@ -20,6 +20,7 @@ export interface ImpactStat {
 
 export interface VideoAsset {
   src: string;
+  srcWebm?: string;
   poster: string;
   posterWebp?: string;
   posterAvif?: string;
@@ -36,9 +37,9 @@ export const SITE_CONFIG = {
       ar: 'للهندسة والتصميم وتنفيذ الديكور',
       en: 'Engineering, Design & Interior Execution',
     },
-    logoPath: '/assets/logo/zawaya-logo.png',
-    logoWebpPath: '/assets/logo/zawaya-logo.webp',
-    faviconPath: '/assets/logo/favicon.png',
+    logoPath: '/assets/aistudio/_______________126529da.png',
+    logoWebpPath: '/assets/logo/zawaya-gold.webp',
+    faviconPath: '/assets/logo/zawaya-gold-favicon.png',
   },
   contact: {
     country: { ar: 'الجمهورية اليمنية', en: 'Republic of Yemen' },
@@ -74,14 +75,14 @@ export const SITE_CONFIG = {
   },
   videos: {
     hero: {
-      src: '/assets/videos/hero/zawaya-hero.mp4',
-      poster: '/assets/videos/hero/poster.jpg',
-      posterWebp: '/assets/videos/hero/poster.webp',
-      posterAvif: '/assets/videos/hero/poster.avif',
-      fallbackImage: '/assets/aistudio/1797288676761_232917b0.jpg',
+      src: '/assets/videos/hero/zawaya-hero-luxury.mp4',
+      srcWebm: '/assets/videos/hero/zawaya-hero-luxury.webm',
+      poster: '/assets/videos/hero/poster-luxury.jpg',
+      posterWebp: '/assets/videos/hero/poster-luxury.webp',
+      fallbackImage: '/assets/videos/hero/poster-luxury.jpg',
       alt: {
-        ar: 'عرض مرئي لمشاريع مؤسسة زوايا في التصميم الداخلي والمعماري وتنفيذ الديكور',
-        en: 'Visual showcase of ZAWAYA architectural, interior, and decor execution projects',
+        ar: 'جولة سينمائية لتصميم داخلي معماري فاخر بالرخام والخشب والإضاءة المعمارية — مؤسسة زوايا',
+        en: 'Cinematic luxury interior architectural walkthrough with marble, walnut wood, and warm lighting — ZAWAYA',
       },
     } satisfies VideoAsset,
     aboutMain: {
@@ -137,6 +138,60 @@ export const SITE_CONFIG = {
       alt: {
         ar: 'تنفيذ المشاريع والتشطيبات والرخام والإضاءة والإشراف الهندسي',
         en: 'Project execution, finishing works, marble, lighting, and supervision',
+      },
+    } satisfies VideoAsset,
+    vr: {
+      src: '/assets/videos/vr/virtual-reality-studio.mp4',
+      srcWebm: '/assets/videos/vr/virtual-reality-studio.webm',
+      poster: '/assets/videos/vr/poster-vr-studio.jpg',
+      posterWebp: '/assets/videos/vr/poster-vr-studio.webp',
+      fallbackImage: '/assets/videos/vr/poster-vr-studio.jpg',
+      alt: {
+        ar: 'استوديو زوايا لتقنيات الواقع الافتراضي VR مع نظارة ومجسم ومخططات معمارية فاخرة',
+        en: 'ZAWAYA virtual reality studio with VR headset, architectural model, blueprints, and interactive interior display',
+      },
+    } satisfies VideoAsset,
+    gaming: {
+      src: '/assets/videos/gaming/gaming-room-luxury.mp4',
+      srcWebm: '/assets/videos/gaming/gaming-room-luxury.webm',
+      poster: '/assets/videos/gaming/poster-gaming-room.jpg',
+      posterWebp: '/assets/videos/gaming/poster-gaming-room.webp',
+      fallbackImage: '/assets/videos/gaming/poster-gaming-room.jpg',
+      alt: {
+        ar: 'عرض مرئي لتصميم وتنفيذ غرف الجيمنج الفاخرة بعزل صوتي وإضاءة معمارية LED من زوايا',
+        en: 'Visual reel of ZAWAYA luxury acoustic gaming room with architectural LED lighting and triple-monitor setup',
+      },
+    } satisfies VideoAsset,
+    coffee: {
+      src: '/assets/videos/coffee/coffee-corner-home.mp4',
+      srcWebm: '/assets/videos/coffee/coffee-corner-home.webm',
+      poster: '/assets/videos/coffee/poster-home-coffee.jpg',
+      posterWebp: '/assets/videos/coffee/poster-home-coffee.webp',
+      fallbackImage: '/assets/videos/coffee/poster-home-coffee.jpg',
+      alt: {
+        ar: 'تصميم وتنفيذ ركن قهوة منزلي فاخر بكونتر رخام طبيعي وأرفف خشبية دافئة وإضاءة LED مخفية من زوايا',
+        en: 'Architectural interior design of a luxury home coffee corner with natural marble counter, warm walnut shelves, and concealed LED lighting by ZAWAYA',
+      },
+    } satisfies VideoAsset,
+    virtualTours: {
+      src: '/assets/videos/virtual-tours/virtual-tour-3d.mp4',
+      srcWebm: '/assets/videos/virtual-tours/virtual-tour-3d.webm',
+      poster: '/assets/videos/virtual-tours/poster-3d.jpg',
+      posterWebp: '/assets/videos/virtual-tours/poster-3d.webp',
+      fallbackImage: '/assets/videos/virtual-tours/poster-3d.jpg',
+      alt: {
+        ar: 'جولة معمارية ثلاثية الأبعاد سلسة داخل تصميم داخلي عصري وفاخر من زوايا',
+        en: 'Smooth 3D interactive architectural walkthrough inside a modern luxury interior by ZAWAYA',
+      },
+    } satisfies VideoAsset,
+    interiorExterior: {
+      src: '/assets/aistudio/IMG_6734_57203cd3.MP4',
+      poster: '/assets/videos/interior-exterior/poster.jpg',
+      posterWebp: '/assets/videos/interior-exterior/poster.webp',
+      fallbackImage: '/assets/videos/interior-exterior/poster.jpg',
+      alt: {
+        ar: 'عرض مرئي لخدمة التصميم والتنفيذ الداخلي والخارجي من مؤسسة زوايا',
+        en: 'Visual reel of ZAWAYA interior and exterior design and execution service',
       },
     } satisfies VideoAsset,
   },

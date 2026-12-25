@@ -1,7 +1,7 @@
-const CACHE_NAME = 'zawaya-static-v2';
+const CACHE_NAME = 'zawaya-static-v4';
 
 const IMMUTABLE_MEDIA_RE =
-  /^\/assets\/(optimized\/|logo\/|videos\/[^/]+\/poster\.(avif|webp|jpg)$|[^/]+\.(js|css)$)/i;
+  /^\/assets\/(optimized\/|logo\/|videos\/[^/]+\/poster(?:-[a-z0-9-]+)?\.(avif|webp|jpg)$|[^/]+\.(js|css)$)/i;
 const GOOGLE_FONTS_HOST_RE = /^fonts\.(googleapis|gstatic)\.com$/i;
 
 self.addEventListener('install', (event) => {
@@ -11,8 +11,8 @@ self.addEventListener('install', (event) => {
       .then((cache) =>
         cache
           .addAll([
-            '/assets/videos/hero/poster.avif',
-            '/assets/logo/zawaya-logo.webp',
+            '/assets/videos/hero/poster-luxury.webp',
+            '/assets/logo/zawaya-gold.webp',
           ])
           .catch(() => undefined)
       )
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (request.headers.has('range')) return;
 
   const url = new URL(request.url);
-  if (/\.mp4$/i.test(url.pathname)) return;
+  if (/\.(mp4|webm)$/i.test(url.pathname)) return;
 
   // Cache-First for immutable optimized images, video posters, logo, hashed JS/CSS, and Google Fonts
   const isSameOrigin = url.origin === self.location.origin;

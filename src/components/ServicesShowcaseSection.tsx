@@ -1,0 +1,115 @@
+import { MAIN_SERVICES } from '../utils/sectorProjects';
+import { WaterfallVideo } from './WaterfallVideo';
+import { Reveal } from './Reveal';
+
+/**
+ * Section 3: 5 Large Stacked Visual Cards — Main Services.
+ * Strictly preserves the sequential Video Waterfall (priorities 1..5),
+ * rounded-2xl media frames, high-contrast typography, and zero mobile empty space.
+ */
+export function ServicesShowcaseSection() {
+  return (
+    <section
+      id="services"
+      aria-label="الخدمات الرئيسية"
+      className="scroll-mt-20 sm:scroll-mt-24 py-14 sm:py-20 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 sm:gap-8 lg:gap-10">
+          {MAIN_SERVICES.map((service, index) => {
+            const isReversed = index % 2 === 1;
+
+            return (
+              <Reveal key={service.id} delayMs={Math.min(index * 50, 200)}>
+                <article className="group rounded-[22px] bg-white dark:bg-[#16161A] border border-[#C5A059]/24 dark:border-[#D4AF37]/20 shadow-[0_14px_40px_-24px_rgba(17,17,17,0.12)] dark:shadow-none overflow-hidden transition-colors duration-300">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                    {/* Media Column: rounded-2xl visual video frame */}
+                    <div
+                      className={`lg:col-span-7 p-3 sm:p-4 lg:p-5 ${
+                        isReversed ? 'lg:order-2' : 'lg:order-1'
+                      }`}
+                    >
+                      <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[370px] rounded-2xl overflow-hidden bg-[#141417]">
+                        {service.imageSrc ? (
+                          <picture className="block w-full h-full">
+                            {service.imageWebpSrc && (
+                              <source
+                                srcSet={service.imageWebpSrc}
+                                type="image/webp"
+                              />
+                            )}
+                            <img
+                              src={service.imageSrc}
+                              alt={service.imageAlt || service.title}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                            />
+                          </picture>
+                        ) : (
+                          <WaterfallVideo
+                            id={`service-${service.id}`}
+                            priority={service.videoPriority}
+                            asset={service.videoAsset}
+                            lang="ar"
+                            bgClassName="bg-[#141417]"
+                            eagerPreload={
+                              service.id === 'virtual-tours-3d' ||
+                              service.id === 'virtual-reality' ||
+                              service.id === 'home-coffee-corners' ||
+                              service.id === 'gaming-rooms'
+                            }
+                            fadeInOnCanPlay={
+                              service.id === 'virtual-tours-3d' ||
+                              service.id === 'virtual-reality' ||
+                              service.id === 'home-coffee-corners' ||
+                              service.id === 'gaming-rooms'
+                            }
+                            className="transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Text Column: Zero empty vertical space on mobile, balanced luxury alignment on desktop */}
+                    <div
+                      className={`lg:col-span-5 px-5 pt-2 pb-6 sm:px-7 sm:pb-8 lg:p-10 flex flex-col justify-center ${
+                        isReversed ? 'lg:order-1' : 'lg:order-2'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                        <span
+                          aria-hidden="true"
+                          className="zawaya-gold-numeral text-3xl sm:text-4xl font-semibold leading-none select-none"
+                        >
+                          {service.indexLabel}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-px w-10 bg-[#C5A059]/55 dark:bg-[#D4AF37]/55"
+                        />
+                      </div>
+
+                      <h3 className="text-xl sm:text-2xl lg:text-[27px] font-bold text-[#111111] dark:text-white leading-[1.35] mb-3 sm:mb-4">
+                        {service.title}
+                      </h3>
+
+                      <p className="text-sm sm:text-[15px] lg:text-base text-[#4A4743] dark:text-[#D4D2CE] leading-[1.85]">
+                        {service.description}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

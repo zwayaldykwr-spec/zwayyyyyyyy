@@ -1,118 +1,140 @@
-import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
-import { SITE_CONFIG, type Language } from '../data/siteConfig';
-import type { SiteCopy } from '../data/translations';
-import { VIDEO_WATERFALL_PRIORITY } from '../utils/videoWaterfall';
-import { Reveal } from './Reveal';
+import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { SITE_CONFIG } from '../data/siteConfig';
+import { buildWhatsAppUrl } from '../utils/consultation';
 import { WaterfallVideo } from './WaterfallVideo';
 
 interface HeroSectionProps {
-  lang: Language;
-  copy: SiteCopy['hero'];
-  onExploreWork: () => void;
-  onRequestConsultation: () => void;
-  onScrollDown: () => void;
+  onScrollToServices: () => void;
 }
 
-export function HeroSection({
-  lang,
-  copy,
-  onExploreWork,
-  onRequestConsultation,
-  onScrollDown,
-}: HeroSectionProps) {
-  const DirectionArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+/**
+ * Section 2: Full-Width Panoramic Architectural Hero Banner.
+ * Renders the 1080p 16:9 cinematic architectural masterplan & villas showreel
+ * in true full-bleed Hero proportions with a minimal luxury centered overlay.
+ */
+export function HeroSection({ onScrollToServices }: HeroSectionProps) {
+  const [overlayReady, setOverlayReady] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setOverlayReady(true);
+      return;
+    }
+
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setOverlayReady(true);
+      });
+    });
+
+    return () => {
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, []);
+
+  const whatsappUrl = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage.ar);
 
   return (
     <section
       id="hero"
-      className="relative min-h-[92vh] lg:min-h-screen w-full flex flex-col justify-between overflow-hidden bg-[#18201F] text-white"
+      aria-label="الواجهة البصرية الرئيسية — زوايا لتصميم وتنفيذ الديكور"
+      className="relative w-full h-[76svh] sm:h-[88svh] lg:h-screen min-h-[480px] max-h-[980px] overflow-hidden bg-[#0B0B0D]"
     >
-      {/* Background Architectural Showreel Video */}
-      <div className="absolute inset-0 z-0 pointer-events-none select-none">
+      {/* Full-bleed 1080p 16:9 Architectural Hero Video */}
+      <div className="absolute inset-0">
         <WaterfallVideo
           id="hero"
-          priority={VIDEO_WATERFALL_PRIORITY.hero}
+          priority={0}
           asset={SITE_CONFIG.videos.hero}
-          lang={lang}
-          bgClassName="bg-[#18201F]"
-          className="scale-[1.01]"
-        />
-        {/* Measured Architectural Gradient Scrim ensuring high legibility */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#18201F]/78 via-[#202A29]/62 to-[#18201F]/88"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#18201F]/55 via-transparent to-[#18201F]/55"
+          lang="ar"
+          bgClassName="bg-[#0B0B0D]"
         />
       </div>
 
-      {/* Top Spacer matching fixed header */}
-      <div className="h-24 shrink-0" aria-hidden="true" />
+      {/* Subtle architectural top & bottom scrim for navbar and scroll cue contrast */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/38 via-transparent to-black/36"
+      />
 
-      {/* Main Editorial Hero Content */}
-      <div className="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-20">
-        <Reveal immediate className="max-w-3xl">
-          <p className="text-xs sm:text-sm font-medium tracking-[0.08em] text-[#CBB694] mb-5">
-            {copy.kicker}
-          </p>
+      {/* Centered Minimal & Luxury Hero Overlay (isolated strictly inside #hero) */}
+      <div
+        data-testid="hero-luxury-overlay"
+        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-5 sm:px-8 pt-28 sm:pt-32 pb-22 sm:pb-28"
+      >
+        <div
+          className={`relative max-w-2xl w-full text-center px-4 py-5 sm:px-8 sm:py-7 transform transition-all duration-700 ease-out will-change-transform ${
+            overlayReady
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-4'
+          }`}
+        >
+          {/* Localized translucent dark radial vignette behind text only */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-6 -inset-y-5 sm:-inset-x-12 sm:-inset-y-8 rounded-[36px] blur-xl"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(11, 11, 13, 0.56) 0%, rgba(11, 11, 13, 0.28) 52%, rgba(11, 11, 13, 0) 78%)',
+            }}
+          />
 
-          <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-semibold leading-[1.22] text-white mb-6">
-            {copy.headline}
-          </h1>
-
-          <p className="text-base sm:text-lg lg:text-[19px] leading-[1.85] text-[#F8F7F3]/88 max-w-2xl mb-10 font-light">
-            {copy.description}
-          </p>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="flex flex-wrap items-center gap-4 mb-12">
-            <button
-              type="button"
-              onClick={onExploreWork}
-              className="inline-flex items-center gap-3 px-7 py-3.5 text-sm sm:text-base font-medium bg-[#B49A72] text-[#18201F] hover:bg-[#c6ae87] rounded-sm transition-colors duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F7F3]"
-            >
-              <span>{copy.primaryCta}</span>
-              <DirectionArrow className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onRequestConsultation}
-              className="inline-flex items-center gap-2 px-7 py-3.5 text-sm sm:text-base font-medium bg-transparent text-white border border-white/35 hover:border-[#B49A72] hover:bg-white/8 rounded-sm transition-colors duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A72]"
-            >
-              <span>{copy.secondaryCta}</span>
-            </button>
-          </div>
-
-          {/* Architectural Secondary Pillars (Unboxed clean typography with separators) */}
-          <div className="pt-7 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#EAE4D9]/90 tracking-wide">
-            {copy.pillars.map((pillar, index) => (
-              <span key={pillar} className="inline-flex items-center gap-5">
-                <span>{pillar}</span>
-                {index < copy.pillars.length - 1 && (
-                  <span aria-hidden="true" className="text-[#B49A72]">
-                    |
-                  </span>
-                )}
+          <div className="relative z-10 flex flex-col items-center">
+            {/* Refined Minimal Gold-Flanked Eyebrow */}
+            <div className="inline-flex items-center justify-center gap-3 sm:gap-4 mb-3.5 sm:mb-5">
+              <span
+                aria-hidden="true"
+                className="h-px w-7 sm:w-11 bg-gradient-to-l from-[#D4AF37]/85 to-transparent"
+              />
+              <span className="text-[11px] sm:text-[13px] font-medium tracking-[0.06em] text-[#F3E5AB] [text-shadow:0_2px_12px_rgba(0,0,0,0.75)] whitespace-nowrap">
+                زوايا للهندسة وتصميم
               </span>
-            ))}
+              <span
+                aria-hidden="true"
+                className="h-px w-7 sm:w-11 bg-gradient-to-r from-[#D4AF37]/85 to-transparent"
+              />
+            </div>
+
+            {/* Primary Luxury Headline (H1) */}
+            <h1 className="text-[28px] sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.28] tracking-tight [text-shadow:0_4px_26px_rgba(0,0,0,0.72)]">
+              نحوّل المساحات إلى{' '}
+              <span className="text-[#D4AF37] [text-shadow:0_4px_24px_rgba(0,0,0,0.75)]">
+                تحف معمارية
+              </span>
+            </h1>
+
+            {/* Single Primary Gold CTA -> Official WhatsApp */}
+            <div className="mt-6 sm:mt-8">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="hero-consult-cta"
+                className="pointer-events-auto inline-flex items-center justify-center min-h-[46px] sm:min-h-[50px] px-7 sm:px-9 py-2.5 sm:py-3 rounded-xl bg-gradient-to-l from-[#B9923E] via-[#D4AF37] to-[#E6C770] text-[#111111] text-sm sm:text-[15px] font-bold tracking-tight shadow-[0_12px_30px_-10px_rgba(212,175,55,0.55)] ring-1 ring-[#F3E5AB]/55 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_18px_36px_-10px_rgba(212,175,55,0.72)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#F3E5AB]"
+              >
+                احجز استشارتك
+              </a>
+            </div>
           </div>
-        </Reveal>
+        </div>
       </div>
 
-      {/* Bottom Scroll Indicator (Centered cleanly away from bottom-corner floating buttons) */}
-      <div className="relative z-10 max-w-[1360px] w-full mx-auto px-5 sm:px-8 pb-9 flex items-center justify-center">
+      {/* Minimalist subtle scroll-down arrow only */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-9 z-20 flex justify-center">
         <button
           type="button"
-          onClick={onScrollDown}
-          aria-label={copy.scrollHint}
-          className="group inline-flex items-center justify-center text-[#EAE4D9]/85 hover:text-white transition-colors cursor-pointer p-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B49A72]"
+          onClick={onScrollToServices}
+          aria-label="الانتقال إلى الخدمات الرئيسية"
+          className="pointer-events-auto inline-flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/40 bg-black/25 backdrop-blur-sm text-white hover:border-[#D4AF37] hover:text-[#D4AF37] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
         >
-          <span className="w-9 h-9 rounded-full border border-white/25 group-hover:border-[#B49A72] flex items-center justify-center transition-colors">
-            <ArrowDown className="w-4 h-4 text-[#B49A72] transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
-          </span>
+          <ChevronDown className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
     </section>

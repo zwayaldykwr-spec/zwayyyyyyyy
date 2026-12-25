@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="scroll-smooth">
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,68 +13,75 @@
       content="زوايا للهندسة والتصميم, تصميم داخلي في صنعاء, تصميم ديكور في اليمن, تنفيذ ديكورات, تصميم فلل ومنازل, تصميم محلات تجارية, شركات تصميم داخلي في صنعاء, أعمال التشطيبات والديكور, استشارات هندسية في صنعاء, ZAWAYA Architecture Interior Design Yemen"
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#202A29" />
+    <meta name="theme-color" content="#0B0B0D" />
 
-    <!-- Favicon (Official ZAWAYA Logo) -->
-    <link rel="icon" type="image/png" href="/assets/logo/favicon.png" />
-    <link rel="apple-touch-icon" href="/assets/logo/favicon.png" />
+    <!-- Favicon (Official Golden ZAWAYA Logo) -->
+    <link rel="icon" type="image/png" href="/assets/logo/zawaya-gold-favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/logo/zawaya-gold-favicon.png" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ZAWAYA | زوايا" />
-    <meta property="og:title" content="ZAWAYA | زوايا للهندسة والتصميم وتنفيذ الديكور" />
+    <meta property="og:title" content="ZAWAYA | زوايا لتصميم وتنفيذ الديكور — اليمن" />
     <meta
       property="og:description"
-      content="نصمم المساحات ونحوّل الأفكار إلى واقع. مؤسسة هندسية وتصميمية متخصصة في التصميم المعماري والداخلي والخارجي وتنفيذ الديكورات في صنعاء، اليمن."
+      content="مؤسسة زوايا لتصميم وتنفيذ الديكور والهندسة المعمارية الفاخرة في صنعاء، اليمن. تصميم داخلي وخارجي، جولات افتراضية 3D، واقع افتراضي، أركان قهوة، وغرف جيمنج."
     />
-    <meta property="og:image" content="/assets/videos/hero/poster.jpg" />
+    <meta property="og:image" content="/assets/videos/hero/poster-luxury.jpg" />
     <meta property="og:locale" content="ar_YE" />
     <meta property="og:locale:alternate" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ZAWAYA | زوايا للهندسة والتصميم وتنفيذ الديكور" />
+    <meta name="twitter:title" content="ZAWAYA | زوايا لتصميم وتنفيذ الديكور" />
     <meta
       name="twitter:description"
-      content="حلول هندسية وتصميمية وتنفيذية متكاملة للفلل والمنازل والمجالس والمحلات التجارية والمكاتب في صنعاء، اليمن."
+      content="حلول إبداعية بلا حدود في التصميم الداخلي والخارجي وتنفيذ الديكور والواقع الافتراضي في صنعاء، اليمن."
     />
-    <meta name="twitter:image" content="/assets/videos/hero/poster.jpg" />
+    <meta name="twitter:image" content="/assets/videos/hero/poster-luxury.jpg" />
+
+    <!-- Synchronous theme initialization (default Dark Mode #0B0B0D; zero white flash) -->
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('zawaya_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- High-priority Preloads for Instant Above-the-Fold Paint -->
     <link
       rel="preload"
-      as="video"
-      href="/assets/videos/hero/zawaya-hero.mp4"
-      type="video/mp4"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
       as="image"
-      type="image/avif"
-      href="/assets/videos/hero/poster.avif"
+      type="image/webp"
+      href="/assets/videos/hero/poster-luxury.webp"
       fetchpriority="high"
     />
     <link
       rel="preload"
       as="image"
       type="image/webp"
-      href="/assets/logo/zawaya-logo.webp"
+      href="/assets/logo/zawaya-gold.webp"
       fetchpriority="high"
     />
 
-    <!-- Google Fonts: Non-render-blocking load with swap so text paints immediately -->
+    <!-- Google Fonts: Alexandria (Headings), IBM Plex Sans Arabic (Body), Cormorant Garamond (Luxury Numerals) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
@@ -89,8 +96,8 @@
         "description": "مؤسسة متخصصة في الهندسة والتصميم المعماري والداخلي والخارجي والتصميم التجاري وتنفيذ الديكورات والتشطيبات والاستشارات الهندسية في صنعاء، الجمهورية اليمنية.",
         "email": "zawaya40@gmail.com",
         "telephone": "+967775007300",
-        "logo": "/assets/logo/zawaya-logo.png",
-        "image": "/assets/videos/hero/poster.jpg",
+        "logo": "/assets/aistudio/_______________126529da.png",
+        "image": "/assets/videos/hero/poster-luxury.jpg",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "شارع الخمسين، جوار فندق شهران، باتجاه الجامعة اللبنانية، جوار الفخامة متعهد حفلات",
@@ -132,7 +139,7 @@
       }
     </style>
   </head>
-  <body class="bg-[#F8F7F3] text-[#292B29] antialiased selection:bg-[#202A29] selection:text-[#F8F7F3]">
+  <body class="bg-[#FAFAFA] dark:bg-[#0B0B0D] text-[#111111] dark:text-white antialiased selection:bg-[#C5A059] selection:text-white transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
