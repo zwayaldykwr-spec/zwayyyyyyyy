@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zawaya-static-v4';
+const CACHE_NAME = 'zawaya-static-v5';
 
 const IMMUTABLE_MEDIA_RE =
   /^\/assets\/(optimized\/|logo\/|videos\/[^/]+\/poster(?:-[a-z0-9-]+)?\.(avif|webp|jpg)$|[^/]+\.(js|css)$)/i;

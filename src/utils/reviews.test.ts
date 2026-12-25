@@ -7,6 +7,13 @@ import {
   validateReviewInput,
   type ReviewRecord,
 } from './reviews.ts';
+import {
+  fetchReviewsFromSupabase,
+  getValidatedSupabaseBaseUrl,
+  insertReviewToSupabase,
+  loadPersistedReviews,
+  persistNewReview,
+} from './reviewsClient.ts';
 
 test('validateReviewInput accepts valid Arabic review payload and trims whitespace', () => {
   const result = validateReviewInput({
@@ -152,3 +159,180 @@ test('computeReviewSummary returns zeroed breakdown when empty and accurate perc
   assert.equal(summary.breakdown[3].count, 1); // 2 stars
   assert.equal(summary.breakdown[3].percentage, 25);
 });
+
+test('getValidatedSupabaseBaseUrl only accepts https *.supabase.co origins', () => {
+  assert.equal(
+    getValidatedSupabaseBaseUrl('https://ypdxicqaddjhawqtovbz.supabase.co/rest/v1'),
+    'https://ypdxicqaddjhawqtovbz.supabase.co'
+  );
+  assert.equal(
+    getValidatedSupabaseBaseUrl('http://ypdxicqaddjhawqtovbz.supabase.co'),
+    null
+  );
+  assert.equal(getValidatedSupabaseBaseUrl('https://evil.example.com'), null);
+});
+
+test('fetchReviewsFromSupabase parses approved rows with apikey & bearer headers', async () => {
+  let capturedUrl = '';
+  let capturedHeaders: Record<string, string> = {};
+
+  const mockFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    capturedUrl = String(input);
+    capturedHeaders = (init?.headers as Record<string, string>) ?? {};
+    return new Response(
+      JSON.stringify([
+        {
+          id: 'row-1',
+          client_name: 'محمد فهد',
+          project_type: 'ديكورات داخلية',
+          rating: 5,
+          comment: 'دقة في المواعيد وفخامة في التصميم.',
+          is_approved: true,
+          created_at: '2026-12-25T22:30:00.000Z',
+        },
+      ]),
+      {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }
+    );
+  }) as typeof fetch;
+
+  const res = await fetchReviewsFromSupabase({
+    baseUrl: 'https://demo.supabase.co',
+    apiKey: 'sb_publishable_demo',
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.reviews.length, 1);
+  assert.equal(res.reviews[0].client_name, 'محمد فهد');
+  assert.match(capturedUrl, /^https:\/\/demo\.supabase\.co\/rest\/v1\/reviews\?/);
+  assert.equal(capturedHeaders.apikey, 'sb_publishable_demo');
+  assert.equal(capturedHeaders.Authorization, 'Bearer sb_publishable_demo');
+});
+
+test('insertReviewToSupabase handles both 201 array representation and 201 empty body', async () => {
+  const payload = {
+    client_name: 'خالد العتيبي',
+    project_type: 'مقاولات عامة',
+    rating: 5,
+    comment: 'التزام ممتاز وتنفيذ احترافي جداً.',
+  };
+
+  const mockArrayFetch = (async () =>
+    new Response(
+      JSON.stringify([
+        {
+          id: 'uuid-123',
+          ...payload,
+          is_approved: true,
+          created_at: '2026-12-25T23:00:00.000Z',
+        },
+      ]),
+      { status: 201, headers: { 'content-type': 'application/json' } }
+    )) as typeof fetch;
+
+  const created = await insertReviewToSupabase(payload, {
+    baseUrl: 'https://demo.supabase.co',
+    apiKey: 'sb_publishable_demo',
+    fetchImpl: mockArrayFetch,
+  });
+  assert.equal(created.ok, true);
+  assert.equal(created.review?.id, 'uuid-123');
+
+  const mockEmptyFetch = (async () =>
+    new Response('', { status: 201 })) as typeof fetch;
+
+  const createdEmpty = await insertReviewToSupabase(payload, {
+    baseUrl: 'https://demo.supabase.co',
+    apiKey: 'sb_publishable_demo',
+    fetchImpl: mockEmptyFetch,
+  });
+  assert.equal(createdEmpty.ok, true);
+  assert.equal(createdEmpty.review?.client_name, 'خالد العتيبي');
+});
+
+test('persistNewReview succeeds directly via Supabase even when /api/reviews returns Netlify 404 HTML', async () => {
+  const calls: string[] = [];
+  const mockFetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.startsWith('https://demo.supabase.co/rest/v1/reviews')) {
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'sb-row-99',
+            client_name: 'محمد فهد',
+            project_type: 'ديكورات داخلية',
+            rating: 5,
+            comment: 'دقة في المواعيد وفخامة في التصميم.',
+            is_approved: true,
+            created_at: '2026-12-25T23:10:00.000Z',
+          },
+        ]),
+        { status: 201, headers: { 'content-type': 'application/json' } }
+      );
+    }
+    return new Response('<!doctype html><html>404 Not Found</html>', {
+      status: 404,
+      headers: { 'content-type': 'text/html' },
+    });
+  }) as typeof fetch;
+
+  const result = await persistNewReview(
+    {
+      client_name: 'محمد فهد',
+      project_type: 'ديكورات داخلية',
+      rating: 5,
+      comment: 'دقة في المواعيد وفخامة في التصميم.',
+    },
+    {
+      baseUrl: 'https://demo.supabase.co',
+      apiKey: 'sb_publishable_demo',
+      fetchImpl: mockFetch,
+    }
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal(result.source, 'supabase');
+  assert.equal(result.review?.id, 'sb-row-99');
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].startsWith('https://demo.supabase.co/rest/v1/reviews'));
+});
+
+test('loadPersistedReviews ignores Netlify HTML fallback on /api/reviews and keeps local backup if offline', async () => {
+  const mockFetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.startsWith('https://demo.supabase.co')) {
+      throw new Error('offline');
+    }
+    // Simulate Netlify SPA returning 200 HTML for unknown /api/reviews route
+    return new Response('<!doctype html><html><body>SPA</body></html>', {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    });
+  }) as typeof fetch;
+
+  const localBackup: ReviewRecord[] = [
+    {
+      id: 'local-1',
+      client_name: 'سعود الدوسري',
+      project_type: 'بديل خشب ورخام',
+      rating: 5,
+      comment: 'جودة خامات عالية وتركيب متقن.',
+      is_approved: true,
+      created_at: '2026-12-24T12:00:00.000Z',
+    },
+  ];
+
+  const loaded = await loadPersistedReviews(localBackup, {
+    baseUrl: 'https://demo.supabase.co',
+    apiKey: 'sb_publishable_demo',
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(loaded.length, 1);
+  assert.equal(loaded[0].id, 'local-1');
+});
+

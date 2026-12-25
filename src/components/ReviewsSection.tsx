@@ -19,12 +19,15 @@ import {
   formatArabicReviewDate,
   getRatingSentimentLabel,
   mergeAndDeduplicateReviews,
-  normalizeReviewRecord,
   readStoredReviewsBackup,
   validateReviewInput,
   writeStoredReviewsBackup,
   type ReviewRecord,
 } from '../utils/reviews';
+import {
+  loadPersistedReviews,
+  persistNewReview,
+} from '../utils/reviewsClient';
 import { Reveal } from './Reveal';
 
 interface ReviewsSectionProps {
@@ -69,10 +72,13 @@ function getClientInitials(name: string): string {
   return `${parts[0].slice(0, 1)} ${parts[1].slice(0, 1)}`;
 }
 
+const REVIEW_COOLDOWN_MS = 10_000;
+
 /**
  * Section: "آراء وتقييمات عملائنا" (Persistent Customer Reviews & Ratings).
- * Connects directly to `/api/reviews` (Supabase `public.reviews` + server backup JSON)
- * with client `localStorage` backup so reviews persist seamlessly across reloads and outages.
+ * Connects directly to Supabase `public.reviews` (protected by RLS policies) so
+ * reviews save & load permanently on both static hosts (e.g. Netlify) and Node servers,
+ * with automatic fallback and client `localStorage` backup.
  */
 export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
   const [reviews, setReviews] = useState<ReviewRecord[]>(() =>
@@ -94,27 +100,14 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const formCardRef = useRef<HTMLDivElement | null>(null);
+  const lastSubmittedAtRef = useRef<number>(0);
 
   const summary = useMemo(() => computeReviewSummary(reviews), [reviews]);
 
   const loadReviews = useCallback(async () => {
     const localBackup = readStoredReviewsBackup();
     try {
-      const response = await fetch('/api/reviews', {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to load reviews');
-      }
-      const data = (await response.json()) as { reviews?: unknown[] };
-      const fetched = Array.isArray(data.reviews)
-        ? data.reviews
-            .map((item) => normalizeReviewRecord(item))
-            .filter((item): item is ReviewRecord => item !== null)
-        : [];
-      const merged = mergeAndDeduplicateReviews(fetched, localBackup);
+      const merged = await loadPersistedReviews(localBackup);
       setReviews(merged);
       writeStoredReviewsBackup(merged);
     } catch {
@@ -156,6 +149,11 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
     e.preventDefault();
     setSubmitError(null);
 
+    if (Date.now() - lastSubmittedAtRef.current < REVIEW_COOLDOWN_MS) {
+      setSubmitError('يرجى الانتظار بضع ثوانٍ قبل إرسال تقييم آخر.');
+      return;
+    }
+
     const validation = validateReviewInput({
       client_name: clientName,
       project_type: projectType,
@@ -172,45 +170,24 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(validation.sanitized),
-      });
+      const result = await persistNewReview(validation.sanitized);
 
-      const payload = (await response.json().catch(() => ({}))) as {
-        review?: unknown;
-        reviews?: unknown[];
-        error?: string;
-        fields?: Partial<
-          Record<'client_name' | 'project_type' | 'rating' | 'comment', string>
-        >;
-      };
-
-      if (!response.ok) {
-        if (payload.fields) {
-          setFormErrors(payload.fields);
+      if (!result.ok) {
+        if (result.fields) {
+          setFormErrors(result.fields);
         }
         setSubmitError(
-          payload.error || 'تعذر إرسال التقييم حالياً. يرجى المحاولة مرة أخرى.'
+          result.error || 'تعذر إرسال التقييم حالياً. يرجى المحاولة مرة أخرى.'
         );
         return;
       }
 
-      const savedReview = normalizeReviewRecord(payload.review);
-      const serverList = Array.isArray(payload.reviews)
-        ? payload.reviews
-            .map((item) => normalizeReviewRecord(item))
-            .filter((item): item is ReviewRecord => item !== null)
-        : [];
+      lastSubmittedAtRef.current = Date.now();
 
       setReviews((prev) => {
         const merged = mergeAndDeduplicateReviews(
-          savedReview ? [savedReview] : [],
-          serverList,
+          result.review ? [result.review] : [],
+          result.reviews ?? [],
           prev
         );
         writeStoredReviewsBackup(merged);
@@ -222,28 +199,11 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
       setRating(0);
       setHoverRating(0);
       setComment('');
-      setToastMessage('شكراً لمشاركتك! تم حفظ تقييمك بنجاح وسيظهر مباشرة لعملائنا.');
-    } catch {
-      const fallbackRecord: ReviewRecord = {
-        id: `offline-${Date.now()}`,
-        client_name: validation.sanitized.client_name,
-        project_type: validation.sanitized.project_type,
-        rating: validation.sanitized.rating,
-        comment: validation.sanitized.comment,
-        is_approved: true,
-        created_at: new Date().toISOString(),
-      };
-      setReviews((prev) => {
-        const merged = mergeAndDeduplicateReviews([fallbackRecord], prev);
-        writeStoredReviewsBackup(merged);
-        return merged;
-      });
-      setClientName('');
-      setProjectType(REVIEW_SERVICE_TYPES[0]);
-      setRating(0);
-      setHoverRating(0);
-      setComment('');
-      setToastMessage('شكراً لمشاركتك! تم حفظ تقييمك محلياً بنجاح.');
+      setToastMessage(
+        result.source === 'offline'
+          ? 'شكراً لمشاركتك! تم حفظ تقييمك محلياً وسيُعرض لك مباشرة.'
+          : 'شكراً لمشاركتك! تم حفظ تقييمك بنجاح وسيظهر مباشرة لعملائنا.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -396,7 +356,7 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
                         }
                       }}
                       placeholder="مثال: أحمد المنصور"
-                      className="w-full h-11 px-4 rounded-xl bg-[#FAFAFA] dark:bg-[#0F0F12] border border-[#C5A059]/30 dark:border-white/15 text-sm text-[#111111] dark:text-white placeholder:text-[#8A857E] dark:placeholder:text-white/35 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#C5A059]/20 transition-colors"
+                      className="w-full h-11 px-4 rounded-xl bg-[#FAFAFA] dark:bg-[#0F0F12] border border-[#C5A059]/30 dark:border-white/15 text-sm text-[#111111] dark:text-white placeholder:text-[#8A857E] dark:placeholder:text-white/35 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#D4AF37] focus:ring-2 focus:ring-[#C5A059]/20 transition-colors dark:[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#0F0F12] dark:[&:-webkit-autofill]:[-webkit-text-fill-color:#ffffff]"
                     />
                     {formErrors.client_name && (
                       <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
