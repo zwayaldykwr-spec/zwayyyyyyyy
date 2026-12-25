@@ -352,8 +352,11 @@ async function submitReviewToLocalApi(
 }
 
 /**
- * Loads reviews from Supabase directly first (works on Netlify & Node),
- * falling back to `/api/reviews` JSON if available, and merging with local backup.
+ * Loads reviews from Supabase directly first (works on Netlify & Node).
+ * When the remote database responds cleanly, it is authoritative so any review
+ * deleted or unapproved in Supabase immediately disappears instead of being
+ * resurrected from browser localStorage cache (only genuinely offline-unsynced
+ * local drafts are preserved alongside remote rows).
  */
 export async function loadPersistedReviews(
   localBackup: ReadonlyArray<ReviewRecord>,
@@ -361,15 +364,18 @@ export async function loadPersistedReviews(
 ): Promise<ReviewRecord[]> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const unsyncedOfflineOnly = localBackup.filter((item) =>
+    item.id.startsWith('offline-')
+  );
 
   const direct = await fetchReviewsFromSupabase(options);
   if (direct.ok) {
-    return mergeAndDeduplicateReviews(direct.reviews, localBackup);
+    return mergeAndDeduplicateReviews(direct.reviews, unsyncedOfflineOnly);
   }
 
   const localApi = await fetchReviewsFromLocalApi(fetchImpl, timeoutMs);
   if (localApi.ok) {
-    return mergeAndDeduplicateReviews(localApi.reviews, localBackup);
+    return mergeAndDeduplicateReviews(localApi.reviews, unsyncedOfflineOnly);
   }
 
   return mergeAndDeduplicateReviews(localBackup);

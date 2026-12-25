@@ -403,12 +403,13 @@ async function createServer() {
     const remote = await fetchSupabaseReviews();
 
     if (remote.ok) {
-      const merged = mergeAndDeduplicateReviews(remote.reviews, localBackup);
-      if (merged.length > localBackup.length) {
-        writeServerBackupReviews(merged);
-      }
+      const unsyncedLocalOnly = localBackup.filter((item) =>
+        item.id.startsWith('local-')
+      );
+      const synced = mergeAndDeduplicateReviews(remote.reviews, unsyncedLocalOnly);
+      writeServerBackupReviews(synced);
       res.json({
-        reviews: merged,
+        reviews: synced,
         source: 'supabase',
       });
       return;

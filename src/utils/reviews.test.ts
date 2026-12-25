@@ -336,3 +336,62 @@ test('loadPersistedReviews ignores Netlify HTML fallback on /api/reviews and kee
   assert.equal(loaded[0].id, 'local-1');
 });
 
+test('loadPersistedReviews drops reviews deleted in Supabase instead of resurrecting them from localStorage cache', async () => {
+  const mockFetch = (async () =>
+    new Response(
+      JSON.stringify([
+        {
+          id: 'keep-1',
+          client_name: 'محمد فهد',
+          project_type: 'ديكورات داخلية',
+          rating: 5,
+          comment: 'دقة في المواعيد وفخامة في التصميم.',
+          is_approved: true,
+          created_at: '2026-12-25T22:30:00.000Z',
+        },
+      ]),
+      { status: 200, headers: { 'content-type': 'application/json' } }
+    )) as typeof fetch;
+
+  const staleCache: ReviewRecord[] = [
+    {
+      id: 'deleted-in-db-uuid',
+      client_name: 'تقييم محذوف',
+      project_type: 'ديكورات داخلية',
+      rating: 4,
+      comment: 'يجب ألا يظهر بعد الحذف من القاعدة.',
+      is_approved: true,
+      created_at: '2026-12-25T23:11:00.000Z',
+    },
+    {
+      id: 'keep-1',
+      client_name: 'محمد فهد',
+      project_type: 'ديكورات داخلية',
+      rating: 5,
+      comment: 'دقة في المواعيد وفخامة في التصميم.',
+      is_approved: true,
+      created_at: '2026-12-25T22:30:00.000Z',
+    },
+    {
+      id: 'offline-123',
+      client_name: 'مسودة محلية',
+      project_type: 'أخرى',
+      rating: 5,
+      comment: 'تقييم محفوظ بدون إنترنت.',
+      is_approved: true,
+      created_at: '2026-12-25T23:20:00.000Z',
+    },
+  ];
+
+  const loaded = await loadPersistedReviews(staleCache, {
+    baseUrl: 'https://demo.supabase.co',
+    apiKey: 'sb_publishable_demo',
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(loaded.some((r) => r.id === 'deleted-in-db-uuid'), false);
+  assert.equal(loaded.some((r) => r.id === 'keep-1'), true);
+  assert.equal(loaded.some((r) => r.id === 'offline-123'), true);
+});
+
+
