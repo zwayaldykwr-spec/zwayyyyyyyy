@@ -1,6 +1,7 @@
 import { CLIENTS_MARQUEE } from '../utils/sectorProjects';
+import { BrandPatternLayer } from './BrandPatternLayer';
 
-const CLIENTS_HERO_BACKDROP_SRC = '/assets/aistudio/IMG-20261221-WA0004_92ddee6f.jpg';
+const CLIENTS_HERO_BACKDROP_SRC = '/assets/brand/zawaya-pattern-gold.png';
 
 /**
  * Section 7A: Smooth Infinite Clients & Partners Marquee layered over a subtle
@@ -13,32 +14,35 @@ export function ClientsMarqueeSection() {
       aria-labelledby="clients-heading"
       className="relative py-20 sm:py-28 lg:py-32 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 overflow-hidden"
     >
-      {/* Transparent Geometric Hero Backdrop behind the section */}
+      {/* Transparent Warm-Gold Geometric Brand Pattern Backdrop behind the section */}
       <div
         aria-hidden="true"
         data-testid="clients-hero-backdrop"
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       >
+        {/* Repeating subtle brand pattern tile filling the full section width */}
+        <BrandPatternLayer opacityClassName="opacity-[0.12]" tileWidthPx={580} />
+        {/* Crisp warm-gold centerpiece mark & lattice wings */}
         <img
           src={CLIENTS_HERO_BACKDROP_SRC}
           alt=""
           width={746}
-          height={403}
+          height={143}
           decoding="async"
           loading="lazy"
-          className="w-full max-w-[1360px] h-full object-cover sm:object-contain opacity-[0.11] invert mix-blend-multiply dark:invert-0 dark:mix-blend-screen dark:opacity-[0.18]"
+          className="relative w-full max-w-[1360px] h-auto object-contain opacity-[0.14] dark:opacity-[0.28]"
         />
         {/* Soft radial gold sheen keeping focus centered & blending edges cleanly */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 65%)',
+              'radial-gradient(ellipse at 50% 50%, rgba(212, 175, 55, 0.09) 0%, transparent 68%)',
           }}
         />
-        {/* Deep seamless top/bottom fades to melt backdrop smoothly into #stats above and Footer below */}
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA]/78 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#ECE8DF]/55 via-[#FAFAFA]/85 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/88 to-transparent" />
+        {/* Seamless top/bottom fades to melt backdrop softly into #stats above and Footer below */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA]/75 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/72 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#ECE8DF]/55 via-[#FAFAFA]/80 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/78 to-transparent" />
       </div>
 
       {/* Section Heading (z-10) */}
@@ -47,7 +51,7 @@ export function ClientsMarqueeSection() {
           id="clients-heading"
           className="text-xl sm:text-3xl font-bold text-[#111111] dark:text-white"
         >
-          عملاؤنا
+          شركاء النجاح
         </h2>
       </div>
 
@@ -80,16 +84,26 @@ export function ClientsMarqueeSection() {
                   className="shrink-0 min-w-[210px] sm:min-w-[240px] rounded-2xl bg-white/88 dark:bg-[#16161A]/85 backdrop-blur-md border border-[#C5A059]/26 dark:border-[#D4AF37]/22 px-5 py-4 flex items-center gap-3.5 shadow-[0_6px_22px_-16px_rgba(17,17,17,0.12)] dark:shadow-none"
                 >
                   <span
-                    aria-hidden="true"
-                    className="w-8 h-8 rounded-lg bg-[#C5A059]/12 dark:bg-[#D4AF37]/14 border border-[#C5A059]/30 dark:border-[#D4AF37]/30 flex items-center justify-center shrink-0"
+                    aria-hidden={!client.logoSrc}
+                    className="w-8 h-8 rounded-lg bg-[#C5A059]/12 dark:bg-[#D4AF37]/14 border border-[#C5A059]/30 dark:border-[#D4AF37]/30 flex items-center justify-center shrink-0 overflow-hidden"
                   >
-                    <svg viewBox="0 0 20 20" fill="none" className="w-4 h-4">
-                      <path
-                        d="M10 2L18 10L10 18L2 10L10 2Z"
-                        stroke="#C5A059"
-                        strokeWidth="1.5"
+                    {client.logoSrc ? (
+                      <img
+                        src={client.logoSrc}
+                        alt={client.logoAlt || client.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-contain p-1"
                       />
-                    </svg>
+                    ) : (
+                      <svg viewBox="0 0 20 20" fill="none" className="w-4 h-4">
+                        <path
+                          d="M10 2L18 10L10 18L2 10L10 2Z"
+                          stroke="#C5A059"
+                          strokeWidth="1.5"
+                        />
+                      </svg>
+                    )}
                   </span>
                   <div className="text-start min-w-0">
                     <p className="text-sm sm:text-[15px] font-semibold text-[#111111] dark:text-white whitespace-nowrap">

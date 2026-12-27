@@ -1,21 +1,129 @@
-import { useEffect, useRef } from 'react';
-import { computeParallaxOffset } from '../utils/parallax';
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  computeInteractiveTilt,
+  computeParallaxOffset,
+  shouldLockHorizontalDrag,
+} from '../utils/parallax';
 import { Reveal } from './Reveal';
 
-const ASTRONAUT_IMAGE_SRC = '/assets/aistudio/1797831237947_accb602e.png';
+const FLOATING_VILLA_IMAGE_SRC = '/assets/aistudio/1798335719200_1da9392b.jpg';
 
 /**
- * Section 5: Cinematic "رحلة إلى ما وراء الخيال" (Journey Beyond Imagination).
- * 3-Layer floating-above-the-clouds composition adhering strictly to ZAWAYA's
+ * Section 5: Cinematic "زوايا إبداع يتجدد" (Journey Beyond Imagination).
+ * 3-Layer floating architectural villa composition adhering strictly to ZAWAYA's
  * White/Gold (Light) and Obsidian/Gold (Dark) luxury identity:
- *   Layer 0 (z-0): Clean cinematic canvas with soft centered golden aura
- *   Layer 1 (z-10): Floating metallic astronaut with slowFloat (5s, -18px) + subtle scroll parallax
- *   Layer 2 (z-20): Sculpted soft volumetric cloud banks enveloping the lower half and melting seamlessly into #stats
+ *   Layer 0 (z-0): Clean cinematic canvas with soft warm golden central aura
+ *   Layer 1 (z-10): Floating architectural villa blended seamlessly via mix-blend-mode: lighten
+ *                   + soft radial edge mask + slowFloat (5s, -18px) + GPU scroll parallax
+ *   Layer 2 (z-20): Delicate atmospheric mist bank melting seamlessly into #stats without obscuring the villa base
  */
+const REST_TRANSFORM = 'perspective(1100px) translate3d(0px, 0px, 0px) rotateY(0deg)';
+const SPRING_TRANSITION = 'transform 700ms cubic-bezier(0.22, 1.32, 0.36, 1)';
+
 export function BeyondImaginationSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const astronautParallaxRef = useRef<HTMLDivElement | null>(null);
+  const villaDragRef = useRef<HTMLDivElement | null>(null);
+  const villaParallaxRef = useRef<HTMLDivElement | null>(null);
   const cloudParallaxRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    lockedHorizontal: boolean;
+    active: boolean;
+  }>({
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    lockedHorizontal: false,
+    active: false,
+  });
+
+  const applyTilt = useCallback((deltaX: number, dragging: boolean) => {
+    const el = villaDragRef.current;
+    if (!el) return;
+    if (dragging) {
+      const { translateX, rotateY } = computeInteractiveTilt(deltaX);
+      el.style.transition = 'none';
+      el.style.transform = `perspective(1100px) translate3d(${translateX}px, 0px, 0px) rotateY(${rotateY}deg)`;
+    } else {
+      el.style.transition = SPRING_TRANSITION;
+      el.style.transform = REST_TRANSFORM;
+    }
+  }, []);
+
+  const resetDrag = useCallback((pointerId?: number) => {
+    const state = dragStateRef.current;
+    if (pointerId !== undefined && state.pointerId !== pointerId) return;
+    const activeId = state.pointerId;
+    const el = villaDragRef.current;
+    if (el && activeId !== null) {
+      try {
+        if (el.hasPointerCapture(activeId)) {
+          el.releasePointerCapture(activeId);
+        }
+      } catch {
+        // Ignore if pointer capture was already released by the browser
+      }
+    }
+    const wasLocked = state.lockedHorizontal;
+    state.pointerId = null;
+    state.lockedHorizontal = false;
+    state.active = false;
+    if (wasLocked) {
+      applyTilt(0, false);
+    }
+  }, [applyTilt]);
+
+  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const state = dragStateRef.current;
+    state.pointerId = e.pointerId;
+    state.startX = e.clientX;
+    state.startY = e.clientY;
+    state.active = true;
+    state.lockedHorizontal = e.pointerType === 'mouse';
+
+    if (e.pointerType === 'mouse') {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Safe fallback for synthetic pointer events
+      }
+      applyTilt(0, true);
+    }
+  }, [applyTilt]);
+
+  const handlePointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state.active || state.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+
+    if (!state.lockedHorizontal) {
+      if (!shouldLockHorizontalDrag(dx, dy)) return;
+      state.lockedHorizontal = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Safe fallback for synthetic pointer events
+      }
+    }
+
+    applyTilt(dx, true);
+  }, [applyTilt]);
+
+  const handlePointerUp = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    resetDrag(e.pointerId);
+  }, [resetDrag]);
 
   useEffect(() => {
     if (
@@ -35,12 +143,12 @@ export function BeyondImaginationSection() {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
 
-      // Subtle vertical scroll parallax for gentle floating depth
-      const astronautShift = computeParallaxOffset(rect.top, rect.height, vh, -20);
+      // Subtle vertical scroll parallax for gentle floating depth (GPU accelerated)
+      const villaShift = computeParallaxOffset(rect.top, rect.height, vh, -20);
       const cloudShift = computeParallaxOffset(rect.top, rect.height, vh, 10);
 
-      if (astronautParallaxRef.current) {
-        astronautParallaxRef.current.style.transform = `translate3d(0, ${astronautShift}px, 0)`;
+      if (villaParallaxRef.current) {
+        villaParallaxRef.current.style.transform = `translate3d(0, ${villaShift}px, 0)`;
       }
       if (cloudParallaxRef.current) {
         cloudParallaxRef.current.style.transform = `translate3d(0, ${cloudShift}px, 0)`;
@@ -69,27 +177,27 @@ export function BeyondImaginationSection() {
       id="about"
       ref={sectionRef}
       aria-labelledby="beyond-heading"
-      className="scroll-mt-20 sm:scroll-mt-24 relative min-h-[76vh] lg:min-h-[84vh] overflow-hidden flex flex-col justify-between bg-gradient-to-b from-[#FAFAFA] via-[#F7F2E8]/80 to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#0E0E12] dark:to-[#0B0B0D] transition-colors duration-300"
+      className="scroll-mt-20 sm:scroll-mt-24 relative min-h-[78vh] lg:min-h-[88vh] overflow-hidden flex flex-col justify-between bg-gradient-to-b from-[#FAFAFA] via-[#F7F2E8]/80 to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#0B0B0D] dark:to-[#0B0B0D] transition-colors duration-300 isolate"
     >
-      {/* LAYER 1 (z-0): Clean Cinematic Backdrop + Soft Golden Central Halo */}
+      {/* LAYER 1 (z-0): Clean Cinematic Backdrop + Soft Warm Golden Central Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        {/* Warm golden atmospheric aura centered directly behind the floating astronaut */}
+        {/* Broad low-opacity warm golden aura behind the floating villa for 3D depth */}
         <div
-          className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[min(96vw,780px)] h-[min(96vw,780px)] rounded-full blur-3xl opacity-90 dark:opacity-80"
+          className="absolute left-1/2 top-[59%] -translate-x-1/2 -translate-y-1/2 w-[min(96vw,820px)] h-[min(96vw,820px)] rounded-full blur-3xl opacity-75 dark:opacity-55"
           style={{
             background:
-              'radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.24) 0%, rgba(243, 229, 171, 0.14) 36%, rgba(197, 160, 89, 0.04) 58%, transparent 74%)',
+              'radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.28) 0%, rgba(212, 175, 55, 0.12) 38%, rgba(197, 160, 89, 0.04) 60%, transparent 76%)',
           }}
         />
-        {/* Tighter luminous champagne glow directly behind helmet & torso */}
+        {/* Tighter soft warm gold halo framing the villa silhouette */}
         <div
-          className="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full blur-2xl opacity-75 dark:opacity-65"
+          className="absolute left-1/2 top-[57%] -translate-x-1/2 -translate-y-1/2 w-[290px] sm:w-[440px] lg:w-[540px] h-[290px] sm:h-[440px] lg:h-[540px] rounded-full blur-2xl opacity-65 dark:opacity-45"
           style={{
             background:
-              'radial-gradient(circle at 50% 50%, rgba(243, 229, 171, 0.32) 0%, rgba(212, 175, 55, 0.14) 48%, transparent 75%)',
+              'radial-gradient(circle at 50% 50%, rgba(243, 229, 171, 0.28) 0%, rgba(212, 175, 55, 0.14) 48%, transparent 76%)',
           }}
         />
         {/* Subtle minimal golden stardust specks (strictly warm gold, zero neon/blue) */}
@@ -112,7 +220,7 @@ export function BeyondImaginationSection() {
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA]/65 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/65 to-transparent" />
       </div>
 
-      {/* Top Centered Editorial Copy (z-30) */}
+      {/* Top Centered Editorial Copy (z-30) — Unchanged text, font, colors */}
       <div className="relative z-30 w-full max-w-3xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 lg:pt-28 text-center">
         <Reveal>
           <h2
@@ -128,45 +236,70 @@ export function BeyondImaginationSection() {
         </Reveal>
       </div>
 
-      {/* Floating Stage Container: Astronaut (z-10) + Foreground Sculpted Clouds (z-20) */}
-      <div className="relative w-full flex-1 flex items-end justify-center pt-8 sm:pt-10 pb-0 min-h-[390px] sm:min-h-[480px] lg:min-h-[540px]">
-        {/* LAYER 2 (z-10): Metallic Silver & Gold Floating Astronaut */}
+      {/* Floating Stage Container: Floating Architectural Villa (z-10) + Delicate Lower Mist (z-20) */}
+      <div className="relative w-full flex-1 flex items-center justify-center px-4 pt-2 sm:pt-4 pb-10 sm:pb-14 lg:pb-16 min-h-[380px] sm:min-h-[500px] lg:min-h-[580px]">
+        {/* LAYER 2 (z-10): Separate Outer Interactive Drag/3D-Tilt Wrapper (holds mix-blend-lighten so blending stays un-isolated) */}
         <div
-          ref={astronautParallaxRef}
-          data-testid="beyond-astronaut-parallax"
-          className="relative z-10 flex items-center justify-center mb-1 sm:mb-2 will-change-transform pointer-events-none select-none"
+          ref={villaDragRef}
+          data-testid="beyond-villa-drag"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onLostPointerCapture={handlePointerUp}
+          onDragStart={(e) => e.preventDefault()}
+          className="relative z-10 flex items-center justify-center will-change-transform cursor-grab active:cursor-grabbing select-none dark:mix-blend-lighten"
+          style={{
+            touchAction: 'pan-y',
+            transform: REST_TRANSFORM,
+          }}
         >
+          {/* Preserved original scroll parallax layer */}
           <div
-            data-testid="beyond-astronaut-float"
-            className="zawaya-slow-float"
+            ref={villaParallaxRef}
+            data-testid="beyond-villa-parallax"
+            className="flex items-center justify-center will-change-transform pointer-events-none"
           >
-            <img
-              src={ASTRONAUT_IMAGE_SRC}
-              alt="رائد فضاء معدني بلمسات ذهبية يطفو فوق السحاب — رؤية زوايا لما وراء الخيال"
-              width={1728}
-              height={2304}
-              decoding="async"
-              loading="eager"
-              className="w-[300px] sm:w-[370px] lg:w-[435px] h-auto max-w-[84vw] object-contain drop-shadow-[0_24px_34px_rgba(17,17,17,0.13)] dark:drop-shadow-[0_32px_48px_rgba(0,0,0,0.72)]"
-            />
+            {/* Preserved original floating animation layer */}
+            <div
+              data-testid="beyond-villa-float"
+              className="zawaya-slow-float will-change-transform flex items-center justify-center"
+            >
+              <img
+                src={FLOATING_VILLA_IMAGE_SRC}
+                alt="فيلا معمارية فاخرة طافية بلمسات ذهبية ومسبح — زوايا إبداع يتجدد"
+                width={1728}
+                height={2304}
+                decoding="async"
+                loading="eager"
+                draggable={false}
+                className="w-[min(92vw,370px)] sm:w-[460px] lg:w-[540px] xl:w-[580px] h-auto object-contain"
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(circle, black 60%, transparent 100%)',
+                  maskImage:
+                    'radial-gradient(circle, black 60%, transparent 100%)',
+                }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* LAYER 3 (z-20): Cinematic Volumetric Cloud & Mist Bank enveloping the astronaut's lower half */}
+        {/* LAYER 3 (z-20): Soft low-lying atmospheric mist melting seamlessly into #stats without covering the floating rock & wireframe diamonds */}
         <div
           aria-hidden="true"
           data-testid="beyond-clouds-layer"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[255px] sm:h-[310px] lg:h-[355px] overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[120px] sm:h-[150px] lg:h-[175px] overflow-hidden"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.55) 20%, black 46%, black 100%)',
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 38%, black 85%, black 100%)',
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.55) 20%, black 46%, black 100%)',
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 38%, black 85%, black 100%)',
           }}
         >
           <div
             ref={cloudParallaxRef}
-            className="relative w-full h-full will-change-transform"
+            className="relative w-full h-full will-change-transform opacity-75 dark:opacity-65"
           >
             {/* LIGHT MODE: Volumetric Creamy White & Warm Champagne Cumulus Cloud Bank (zero dark fade) */}
             <div className="block dark:hidden absolute inset-0">

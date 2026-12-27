@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { buildWhatsAppUrl } from '../utils/consultation';
 import footerLuxuryBg from '../assets/images/footer_luxury_interior_1797837228918.jpg';
@@ -79,9 +79,8 @@ export function Footer({ onNavigateSection }: FooterProps) {
             </a>
 
             <p className="text-sm sm:text-[15px] text-white/88 leading-[1.85] max-w-md mb-6">
-              مؤسسة زوايا لتصميم وتنفيذ الديكور والهندسة المعمارية الفاخرة في اليمن.
-              نبتكر مساحات سكنية وتجارية تجمع بين الدقة الهندسية، الفخامة العصرية،
-              والتقنيات الافتراضية الحديثة.
+              مؤسسة زوايا لتصميم وتنفيذ الديكور. نبتكر مساحات سكنية وتجارية تجمع
+              بين الدقة الهندسية، الفخامة العصرية، والتقنيات الافتراضية الحديثة.
             </p>
 
             {/* Social Links */}
@@ -203,14 +202,6 @@ export function Footer({ onNavigateSection }: FooterProps) {
                 >
                   {SITE_CONFIG.contact.email}
                 </a>
-              </li>
-
-              <li className="flex items-center gap-3">
-                <Clock
-                  className="w-4 h-4 text-[#D4AF37] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{SITE_CONFIG.contact.hours.ar}</span>
               </li>
             </ul>
           </div>

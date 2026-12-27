@@ -43,22 +43,23 @@ test('MAIN_SERVICES contains the exact 5 stacked services in priority order 1..5
   assert.equal(MAIN_SERVICES[1].title, 'الجولات الافتراضية التفاعلية (3D)');
   assert.equal(MAIN_SERVICES[2].title, 'تقنيات الواقع الافتراضي');
   assert.equal(MAIN_SERVICES[3].title, 'تصميم وتنفيذ أركان القهوة المنزلية');
-  assert.equal(MAIN_SERVICES[4].title, 'تصميم وتنفيذ غرف الجيمنج');
+  assert.equal(MAIN_SERVICES[4].title, 'تصميم وتنفيذ غرف الألعاب');
   assert.equal(
     MAIN_SERVICES[0].videoAsset.src,
-    '/assets/aistudio/IMG_6734_57203cd3.MP4'
+    '/assets/aistudio/gemini_generated_video_cc63017f_b62e22c2.mp4'
+  );
+  assert.equal(
+    MAIN_SERVICES[0].videoAsset.posterWebp,
+    '/assets/videos/interior-exterior/poster-interior-exterior-new.webp'
   );
   assert.equal(
     MAIN_SERVICES[1].videoAsset.src,
-    '/assets/videos/virtual-tours/virtual-tour-3d.mp4'
+    '/assets/aistudio/127983-739777069_medium_04292415.mp4'
   );
-  assert.equal(
-    MAIN_SERVICES[1].videoAsset.srcWebm,
-    '/assets/videos/virtual-tours/virtual-tour-3d.webm'
-  );
+  assert.equal(MAIN_SERVICES[1].videoAsset.srcWebm, undefined);
   assert.equal(
     MAIN_SERVICES[1].videoAsset.posterWebp,
-    '/assets/videos/virtual-tours/poster-3d.webp'
+    '/assets/videos/virtual-tours/poster-3d-villa.webp'
   );
   assert.equal(
     MAIN_SERVICES[2].videoAsset.src,
@@ -102,17 +103,19 @@ test('MAIN_SERVICES contains the exact 5 stacked services in priority order 1..5
   }
 });
 
-test('SECTORS_LIST defines all 6 required sectors with verified real projects', () => {
-  assert.equal(SECTORS_LIST.length, 6);
+test('SECTORS_LIST defines all 8 required sectors with verified real projects', () => {
+  assert.equal(SECTORS_LIST.length, 8);
   assert.deepEqual(
     SECTORS_LIST.map((s) => s.title),
     [
+      'الفنادق',
+      'المنازل والفلل',
+      'المحلات التجارية',
       'المطاعم',
       'الكافيهات',
-      'الفنادق',
       'المكاتب الإدارية',
-      'المحلات التجارية',
-      'المنازل والفلل',
+      'الأثاث',
+      'المجالس',
     ]
   );
 
@@ -128,23 +131,40 @@ test('SECTORS_LIST defines all 6 required sectors with verified real projects', 
   }
 });
 
-test('LUXURY_COUNTERS defines the exact 4 requested statistics', () => {
-  assert.equal(LUXURY_COUNTERS.length, 4);
+test('LUXURY_COUNTERS defines the exact 2 remaining requested statistics', () => {
+  assert.equal(LUXURY_COUNTERS.length, 2);
   assert.deepEqual(
     LUXURY_COUNTERS.map((c) => `${c.prefix}${c.target} ${c.label}`),
     [
       '+150 عميل نفخر بثقته',
       '+200 مشروع تم إنجازه',
-      '+54 تجربة افتراضية تفاعلية',
-      '+40 شراكة ناجحة',
     ]
   );
   assert.equal(formatCounterDisplay(150, '+'), '+150');
-  assert.equal(formatCounterDisplay(54.4, '+'), '+54');
+  assert.equal(formatCounterDisplay(40.4, '+'), '+40');
 });
 
-test('CLIENTS_MARQUEE has verified non-empty client names', () => {
-  assert.ok(CLIENTS_MARQUEE.length >= 6);
+test('CLIENTS_MARQUEE contains the exact 14 requested success partners', () => {
+  assert.equal(CLIENTS_MARQUEE.length, 14);
+  assert.deepEqual(
+    CLIENTS_MARQUEE.map((client) => client.name),
+    [
+      'مجموعة هائل سعيد أنعم وشركائه',
+      'فندق ماريوت إب',
+      'فندق كاندل صنعاء',
+      'صالة قصر الوشاح',
+      'NBA العقارية',
+      'مؤسسة الوجيه',
+      'شركة we',
+      'المتحدة للتأمين',
+      'إبراهيم القرشي',
+      'الفقي للذهب',
+      'فلل أبو رائد',
+      'الأشول للكهرباء',
+      'شركة محمد صلاح',
+      'مجموعة الروضة التجارية',
+    ]
+  );
   for (const client of CLIENTS_MARQUEE) {
     assert.ok(client.name.trim().length > 0);
   }

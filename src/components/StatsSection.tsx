@@ -9,6 +9,7 @@ import {
   computeSegmentProgress,
   computeTimelineScrollProgress,
 } from '../utils/statsTimeline';
+import { BrandPatternMark } from './BrandPatternLayer';
 
 interface CurveConnectorProps {
   direction: 'rtl-to-ltr' | 'ltr-to-rtl';
@@ -453,7 +454,8 @@ export function StatsSection() {
       aria-label="إحصائيات زوايا"
       className="scroll-mt-20 sm:scroll-mt-24 relative overflow-x-hidden pt-6 pb-20 sm:pt-10 sm:pb-28 lg:pt-12 lg:pb-36 bg-gradient-to-b from-[#FAFAFA] via-[#FDFCFA] to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#0E0E12] dark:to-[#0B0B0D] transition-colors duration-300"
     >
-      <div className="max-w-4xl mx-auto px-6 sm:px-10">
+      <BrandPatternMark variant="stats" testId="pattern-stats" />
+      <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-10">
         {/* Open Canvas Timeline: 4 freestanding milestones linked by 3 scroll-drawn curved dotted SVG paths */}
         <div ref={timelineRef} className="relative">
           {LUXURY_COUNTERS.map((item, index) => {

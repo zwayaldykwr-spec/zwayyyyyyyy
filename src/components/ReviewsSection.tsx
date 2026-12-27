@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import { BrandPatternMark } from './BrandPatternLayer';
 import {
   CheckCircle2,
   Loader2,
@@ -213,21 +214,24 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className="scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-22 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 relative"
+      className="scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-22 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 relative overflow-x-clip"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <Reveal>
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <h2
-              id="reviews-heading"
-              className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
-            >
-              آراء وتقييمات عملائنا
-            </h2>
-            <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
-              ثقة عملائنا هي المعيار الحقيقي لجودة التصميم ودقة التنفيذ في زوايا.
-            </p>
+          <div className="relative text-center max-w-2xl mx-auto mb-10 sm:mb-14 py-3 sm:py-4">
+            <BrandPatternMark variant="heading" testId="pattern-reviews" />
+            <div className="relative z-10">
+              <h2
+                id="reviews-heading"
+                className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
+              >
+                آراء وتقييمات عملائنا
+              </h2>
+              <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
+                ثقة عملائنا هي المعيار الحقيقي لجودة التصميم ودقة التنفيذ في زوايا.
+              </p>
+            </div>
           </div>
         </Reveal>
 

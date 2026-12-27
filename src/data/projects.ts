@@ -494,4 +494,147 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     featured: false,
     layoutVariant: 'standard',
   },
+  {
+    id: 'furniture-living-set-ensemble',
+    title: {
+      ar: 'طقم صالة معيشة مخصص بالرخام والخشب الدافئ',
+      en: 'Bespoke Living Room Furniture Ensemble in Marble & Warm Oak',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'تشكيلة أثاث مخصصة لصالة المعيشة تضم أريكة منحنية بقماش البوكلية الدافئ، كراسي جانبية من الجلد والخشب الطبيعي، طاولة وسط من حجر الترافرتين بقواعد نحاسية، وبوفيه خشبي مضلع.',
+      en: 'Custom living room furniture featuring a sculpted curved bouclé sofa, walnut and leather armchairs, a honed travertine coffee table with brushed brass legs, and a fluted oak console.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/furniture-living-set-marble.jpg',
+        alt: {
+          ar: 'طقم أثاث صالة معيشة فاخر بأريكة منحنية وطاولة رخام ترافرتين من زوايا',
+          en: 'Bespoke luxury living room furniture with curved bouclé sofa and travertine coffee table',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم الأثاث والفرش', en: 'Custom Furniture Design' },
+      { ar: 'تنفيذ الأثاث الخاص', en: 'Bespoke Furniture Craftsmanship' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'furniture-dining-walnut-set',
+    title: {
+      ar: 'طقم طعام رسمي من خشب الجوز وتفاصيل الشامباني',
+      en: 'Bespoke Formal Dining Set in American Walnut & Champagne Brass',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'طاولة طعام مصممة حسب الطلب من خشب الجوز الطبيعي مع قواعد معمارية وتطعيمات معدنية ذهبية، ثمانية كراسٍ مكسوة بالمخمل الهادئ، وبوفيه جانبي بسطح رخامي متناغم.',
+      en: 'Custom solid walnut dining table with sculptural base and champagne brass accents, paired with eight curved-back velvet chairs and a marble-topped oak sideboard.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/furniture-dining-walnut-brass.jpg',
+        alt: {
+          ar: 'طقم طاولة طعام فاخرة من خشب الجوز مع كراسٍ مخملية وبوفيه رخامي من زوايا',
+          en: 'Luxury custom walnut dining table set with velvet chairs and marble sideboard',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم الأثاث والفرش', en: 'Custom Furniture Design' },
+      { ar: 'تفصيل غرف الطعام', en: 'Bespoke Dining Furniture' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'furniture-bedroom-dressing-suite',
+    title: {
+      ar: 'أثاث غرفة نوم وخزانة زجاجية بتفاصيل رخامية',
+      en: 'Bespoke Bedroom Furniture, Glass Wardrobe & Marble Vanity',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'تنفيذ متكامل لأثاث غرف النوم يشمل سريراً منجداً بتصميم هندسي مريح، خزائن زجاجية مضاءة بإطارات خشب الجوز، وطاولة تزيين معلقة بسطح رخامي ومرآة بإطار ذهبي مصقول.',
+      en: 'Custom bedroom joinery combining an upholstered channel-tufted bed, illuminated tinted glass wardrobes in warm walnut, and a floating marble vanity with brushed brass mirror.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/furniture-bespoke-dressing-console.jpg',
+        alt: {
+          ar: 'أثاث غرفة نوم مخصص مع خزائن زجاجية مضاءة وطاولة تزيين رخامية من زوايا',
+          en: 'Custom bedroom furniture with lit tinted glass wardrobes and floating marble vanity',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تفصيل غرف النوم والخزائن', en: 'Custom Bedroom & Wardrobe Joinery' },
+      { ar: 'تصميم الأثاث والفرش', en: 'Bespoke Furniture Design' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'majlis-neoclassical-grand',
+    title: {
+      ar: 'مجلس استقبال نيو كلاسيك بالرخام والبانوهات الذهبية',
+      en: 'Grand Neoclassical Reception Majlis with Marble & Champagne Trim',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'مجلس ضيافة فاخر بارتفاع مزدوج يجمع بين البانوهات الكلاسيكية المطعّمة بشرائح الشامباني الذهبية، أرضيات رخام كلكتا مطعّمة، وجلسات منحنية مصممة خصيصاً مع ثريا دافئة.',
+      en: 'Double-height neoclassical formal majlis with ivory boiserie moldings, brushed champagne metal trim, inlaid Calacatta marble floors, and custom curved sofa seating.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/majlis-neoclassical-luxury.jpg',
+        alt: {
+          ar: 'مجلس استقبال نيو كلاسيك فاخر ببانوهات عاجية وتفاصيل ذهبية وأرضية رخامية',
+          en: 'Grand neoclassical Arabic majlis reception with ivory moldings and marble floor',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم المجالس', en: 'Formal Majlis Design' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+      { ar: 'تنفيذ الديكورات', en: 'Decor Execution' },
+    ],
+    featured: false,
+    layoutVariant: 'wide',
+  },
+  {
+    id: 'majlis-modern-travertine-wood',
+    title: {
+      ar: 'مجلس عصري فاخر بتكسيات الخشب المضلع والرخام',
+      en: 'Contemporary Luxury Majlis with Fluted Walnut & Travertine Marble',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'تصميم مجلس معاصر متوازن يدمج ألواح الرخام الطبيعي المتقابلة مع شرائح خشب الجوز المضلعة والإضاءة المخفية، وجلسة واسعة بألوان حيادية دافئة وطاولات نحاسية مصقولة.',
+      en: 'Contemporary formal majlis pairing book-matched travertine marble slabs with fluted walnut paneling, recessed warm LED strips, cream bouclé modular seating, and brushed brass tables.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/majlis-modern-warm-wood.jpg',
+        alt: {
+          ar: 'مجلس عصري فاخر بتكسيات الخشب المضلع والرخام وجلسة كريمية دافئة',
+          en: 'Contemporary luxury majlis with fluted wood slats, travertine marble, and cream sofa',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم المجالس', en: 'Formal Majlis Design' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+      { ar: 'تصميم الأسقف الديكورية', en: 'Decorative Ceiling Design' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
 ];

@@ -187,7 +187,7 @@ export function SectorGalleryModal({
     >
       <div className="relative w-full max-w-5xl max-h-[90vh] rounded-2xl bg-[#FAFAFA] dark:bg-[#121216] border border-[#C5A059]/35 dark:border-[#D4AF37]/30 shadow-2xl flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5 border-b border-[#C5A059]/20 dark:border-white/10 bg-white dark:bg-[#16161A]">
+        <div className="relative z-10 flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5 border-b border-[#C5A059]/20 dark:border-white/10 bg-white dark:bg-[#16161A]">
           <div>
             <span className="block text-xs font-medium text-[#9A7835] dark:text-[#D4AF37] mb-1">
               معرض مشاريع القطاع
@@ -217,7 +217,7 @@ export function SectorGalleryModal({
         <div
           ref={scrollContainerRef}
           data-testid="sector-modal-scroll-area"
-          className="flex-1 overflow-y-auto p-5 sm:p-7"
+          className="relative z-10 flex-1 overflow-y-auto p-5 sm:p-7"
         >
           {projects.length === 0 && !isLoading ? (
             <div className="py-12 text-center">

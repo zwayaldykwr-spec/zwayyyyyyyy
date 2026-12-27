@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Compass, KeyRound, Layers, type LucideIcon } from 'lucide-react';
+import { BrandPatternMark } from './BrandPatternLayer';
 
 interface JourneyPhase {
   id: string;
@@ -91,39 +92,42 @@ export function ClientJourneySection() {
       data-testid="zawaya-journey-section"
       className="zawaya-journey-section scroll-mt-24 sm:scroll-mt-28 py-16 sm:py-22 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 relative overflow-x-clip"
     >
-      <div className="zawaya-journey-container max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 zawaya-journey-container max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Architectural Section Header */}
         <header
-          className={`zawaya-journey-header text-center max-w-2xl mx-auto mb-12 sm:mb-16 transition-all duration-700 ease-out ${
+          className={`relative zawaya-journey-header text-center max-w-2xl mx-auto mb-12 sm:mb-16 py-3 sm:py-4 transition-all duration-700 ease-out ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          {/* Minimal Eyebrow Flanked by Thin Golden Hairlines */}
-          <div className="zawaya-journey-eyebrow inline-flex items-center justify-center gap-3 sm:gap-4 mb-3.5">
-            <span
-              aria-hidden="true"
-              className="h-px w-8 sm:w-12 bg-gradient-to-l from-[#C5A059] dark:from-[#D4AF37] to-transparent"
-            />
-            <span className="text-xs sm:text-[13px] font-semibold tracking-[0.06em] text-[#9A7835] dark:text-[#E7CA78] whitespace-nowrap">
-              منهجية العمل
-            </span>
-            <span
-              aria-hidden="true"
-              className="h-px w-8 sm:w-12 bg-gradient-to-r from-[#C5A059] dark:from-[#D4AF37] to-transparent"
-            />
+          <BrandPatternMark variant="heading" testId="pattern-journey" />
+          <div className="relative z-10">
+            {/* Minimal Eyebrow Flanked by Thin Golden Hairlines */}
+            <div className="zawaya-journey-eyebrow inline-flex items-center justify-center gap-3 sm:gap-4 mb-3.5">
+              <span
+                aria-hidden="true"
+                className="h-px w-8 sm:w-12 bg-gradient-to-l from-[#C5A059] dark:from-[#D4AF37] to-transparent"
+              />
+              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.06em] text-[#9A7835] dark:text-[#E7CA78] whitespace-nowrap">
+                منهجية العمل
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-px w-8 sm:w-12 bg-gradient-to-r from-[#C5A059] dark:from-[#D4AF37] to-transparent"
+              />
+            </div>
+
+            <h2
+              id="zawaya-journey-heading"
+              className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
+            >
+              رحلة العميل في{' '}
+              <span className="text-[#C5A059] dark:text-[#D4AF37]">زوايا</span>
+            </h2>
+
+            <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
+              أربع خطوات هندسية واضحة تحوّل فكرتك إلى واقع ملموس بأعلى معايير الدقة.
+            </p>
           </div>
-
-          <h2
-            id="zawaya-journey-heading"
-            className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
-          >
-            رحلة العميل في{' '}
-            <span className="text-[#C5A059] dark:text-[#D4AF37]">زوايا</span>
-          </h2>
-
-          <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
-            أربع خطوات هندسية واضحة تحوّل فكرتك إلى واقع ملموس بأعلى معايير الدقة.
-          </p>
         </header>
 
         {/* DESKTOP (lg+): Horizontal RTL Architectural Timeline */}

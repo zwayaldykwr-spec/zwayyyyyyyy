@@ -1,9 +1,11 @@
 import {
+  Armchair,
   ArrowLeft,
   Building2,
   Coffee,
   Home,
   Hotel,
+  Sofa,
   Store,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -12,6 +14,7 @@ import {
   type SectorDefinition,
   type SectorId,
 } from '../utils/sectorProjects';
+import { BrandPatternMark } from './BrandPatternLayer';
 import { OptimizedPicture } from './OptimizedPicture';
 import { Reveal } from './Reveal';
 
@@ -20,7 +23,7 @@ interface SectorsSectionProps {
 }
 
 function SectorIcon({ sectorId }: { sectorId: SectorId }) {
-  const iconClass = 'w-4 h-4 text-[#9A7835] dark:text-[#D4AF37] shrink-0';
+  const iconClass = 'w-4 h-4 text-[#9A7A3B] dark:text-[#DBBF82] shrink-0';
   switch (sectorId) {
     case 'restaurants':
       return <UtensilsCrossed className={iconClass} aria-hidden="true" />;
@@ -34,6 +37,10 @@ function SectorIcon({ sectorId }: { sectorId: SectorId }) {
       return <Store className={iconClass} aria-hidden="true" />;
     case 'residential':
       return <Home className={iconClass} aria-hidden="true" />;
+    case 'furniture':
+      return <Armchair className={iconClass} aria-hidden="true" />;
+    case 'majlis':
+      return <Sofa className={iconClass} aria-hidden="true" />;
   }
 }
 
@@ -46,20 +53,23 @@ export function SectorsSection({ onSelectSector }: SectorsSectionProps) {
     <section
       id="sectors"
       aria-labelledby="sectors-heading"
-      className="scroll-mt-20 sm:scroll-mt-24 zawaya-cv-section py-16 sm:py-22 lg:py-28 bg-gradient-to-b from-[#FAFAFA] via-white to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#101013] dark:to-[#0B0B0D] transition-colors duration-300"
+      className="relative overflow-x-clip scroll-mt-20 sm:scroll-mt-24 zawaya-cv-section py-16 sm:py-22 lg:py-28 bg-gradient-to-b from-[#FAFAFA] via-white to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#101013] dark:to-[#0B0B0D] transition-colors duration-300"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <h2
-              id="sectors-heading"
-              className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
-            >
-              حلول إبداعية بلا حدود
-            </h2>
-            <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
-              نصمم وننفذ مساحات استثنائية مصممة خصيصاً لطبيعة كل قطاع وهوية مشروعه.
-            </p>
+          <div className="relative text-center max-w-2xl mx-auto mb-10 sm:mb-14 py-3 sm:py-4">
+            <BrandPatternMark variant="heading" testId="pattern-sectors" />
+            <div className="relative z-10">
+              <h2
+                id="sectors-heading"
+                className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
+              >
+                حلول إبداعية بلا حدود
+              </h2>
+              <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
+                نصمم وننفذ مساحات استثنائية مصممة خصيصاً لطبيعة كل قطاع وهوية مشروعه.
+              </p>
+            </div>
           </div>
         </Reveal>
 
@@ -84,7 +94,7 @@ export function SectorsSection({ onSelectSector }: SectorsSectionProps) {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <SectorIcon sectorId={sector.id} />
-                        <span className="text-[11px] font-medium text-[#9A7835] dark:text-[#D4AF37]">
+                        <span className="text-[11px] font-semibold bg-gradient-to-l from-[#967638] via-[#B8954E] to-[#8C6D32] dark:from-[#E4D19F] dark:via-[#D6B87A] dark:to-[#C1A165] bg-clip-text text-transparent">
                           قطاع زوايا
                         </span>
                       </div>

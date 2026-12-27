@@ -1,6 +1,172 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Box } from 'lucide-react';
+import type { VideoAsset } from '../data/siteConfig';
 import { MAIN_SERVICES } from '../utils/sectorProjects';
 import { WaterfallVideo } from './WaterfallVideo';
 import { Reveal } from './Reveal';
+
+/**
+ * Isolated lightweight metadata video renderer for Service Cards 01 and 02:
+ * Keeps preload="metadata" so initial page load stays instant without downloading
+ * full-quality MP4 files upfront, plays smoothly via HTTP 206 byte ranges when
+ * scrolled into view, and pauses off-screen to preserve device memory.
+ */
+function LightweightServiceVideo({
+  videoId,
+  asset,
+  fadeInOnReady = false,
+  className = '',
+}: {
+  videoId: string;
+  asset: VideoAsset;
+  fadeInOnReady?: boolean;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isInViewportRef = useRef(false);
+  const [isReady, setIsReady] = useState(!fadeInOnReady);
+
+  const attachVideoRef = useCallback((node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (!node) return;
+    node.defaultMuted = true;
+    node.muted = true;
+    node.playsInline = true;
+    node.controls = false;
+    node.setAttribute('muted', '');
+    node.setAttribute('playsinline', '');
+    node.setAttribute('webkit-playsinline', '');
+    node.setAttribute('x5-playsinline', '');
+    node.setAttribute('disablepictureinpicture', '');
+    node.setAttribute('disableremoteplayback', '');
+    if (node.readyState >= 2) {
+      setIsReady(true);
+    }
+  }, []);
+
+  const safePlay = useCallback(() => {
+    const el = videoRef.current;
+    if (
+      !el ||
+      !isInViewportRef.current ||
+      (typeof document !== 'undefined' && document.visibilityState === 'hidden')
+    ) {
+      return;
+    }
+    el.defaultMuted = true;
+    el.muted = true;
+    el.playsInline = true;
+    if (!el.paused && !el.ended) return;
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Silently ignored if browser policy defers autoplay
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      isInViewportRef.current = true;
+      safePlay();
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isInViewportRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          safePlay();
+        } else if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+        }
+      },
+      { rootMargin: '250px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(node);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+        }
+      } else if (isInViewportRef.current) {
+        safePlay();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [safePlay]);
+
+  const handleReady = useCallback(() => {
+    setIsReady(true);
+    if (isInViewportRef.current) {
+      safePlay();
+    }
+  }, [safePlay]);
+
+  return (
+    <div
+      ref={containerRef}
+      data-video-id={videoId}
+      data-video-preload="metadata"
+      className="relative w-full h-full overflow-hidden bg-[#141417] select-none"
+    >
+      {fadeInOnReady && (
+        <picture className="block w-full h-full">
+          {asset.posterWebp && (
+            <source srcSet={asset.posterWebp} type="image/webp" />
+          )}
+          <img
+            src={asset.poster}
+            alt={asset.alt.ar}
+            loading="eager"
+            decoding="async"
+            className={`w-full h-full object-cover ${className}`}
+          />
+        </picture>
+      )}
+      <video
+        ref={attachVideoRef}
+        src={asset.src}
+        poster={asset.posterWebp || asset.poster}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="metadata"
+        controls={false}
+        disablePictureInPicture
+        disableRemotePlayback
+        aria-label={asset.alt.ar}
+        onLoadedData={handleReady}
+        onCanPlay={handleReady}
+        onPlay={handleReady}
+        className={`${
+          fadeInOnReady
+            ? `absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${
+                isReady ? 'opacity-100' : 'opacity-0'
+              }`
+            : 'opacity-100'
+        } w-full h-full object-cover ${className}`}
+      />
+    </div>
+  );
+}
 
 /**
  * Section 3: 5 Large Stacked Visual Cards — Main Services.
@@ -12,12 +178,14 @@ export function ServicesShowcaseSection() {
     <section
       id="services"
       aria-label="الخدمات الرئيسية"
-      className="scroll-mt-20 sm:scroll-mt-24 py-14 sm:py-20 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300"
+      className="relative overflow-x-clip scroll-mt-20 sm:scroll-mt-24 py-14 sm:py-20 lg:py-28 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:gap-8 lg:gap-10">
           {MAIN_SERVICES.map((service, index) => {
             const isReversed = index % 2 === 1;
+            const isInteriorExteriorCard = service.id === 'interior-exterior';
+            const isVirtualToursCard = service.id === 'virtual-tours-3d';
 
             return (
               <Reveal key={service.id} delayMs={Math.min(index * 50, 200)}>
@@ -47,6 +215,19 @@ export function ServicesShowcaseSection() {
                               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                             />
                           </picture>
+                        ) : isInteriorExteriorCard ? (
+                          <LightweightServiceVideo
+                            videoId="service-interior-exterior"
+                            asset={service.videoAsset}
+                            fadeInOnReady
+                            className="transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                        ) : isVirtualToursCard ? (
+                          <LightweightServiceVideo
+                            videoId="service-virtual-tours-3d"
+                            asset={service.videoAsset}
+                            className="transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
                         ) : (
                           <WaterfallVideo
                             id={`service-${service.id}`}
@@ -55,13 +236,11 @@ export function ServicesShowcaseSection() {
                             lang="ar"
                             bgClassName="bg-[#141417]"
                             eagerPreload={
-                              service.id === 'virtual-tours-3d' ||
                               service.id === 'virtual-reality' ||
                               service.id === 'home-coffee-corners' ||
                               service.id === 'gaming-rooms'
                             }
                             fadeInOnCanPlay={
-                              service.id === 'virtual-tours-3d' ||
                               service.id === 'virtual-reality' ||
                               service.id === 'home-coffee-corners' ||
                               service.id === 'gaming-rooms'
@@ -73,6 +252,20 @@ export function ServicesShowcaseSection() {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
                         />
+                        {isVirtualToursCard && (
+                          <div
+                            data-testid="virtual-tour-badge"
+                            className="pointer-events-none select-none absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-[#D4AF37]/45 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.65)]"
+                          >
+                            <Box
+                              aria-hidden="true"
+                              className="w-3.5 h-3.5 text-[#D4AF37] shrink-0"
+                            />
+                            <span className="text-[11px] sm:text-xs font-semibold tracking-wide text-[#F7F3E8] whitespace-nowrap leading-none">
+                              جولة 360° تفاعلية
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 

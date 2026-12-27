@@ -105,7 +105,7 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: zawaya-marquee-scroll 34s linear infinite;
+  animation: zawaya-marquee-scroll 56s linear infinite;
 }
 
 .zawaya-marquee-wrapper:hover .zawaya-marquee-track,

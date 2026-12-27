@@ -7,7 +7,9 @@ export type SectorId =
   | 'hotels'
   | 'offices'
   | 'retail'
-  | 'residential';
+  | 'residential'
+  | 'furniture'
+  | 'majlis';
 
 export interface MainServiceCard {
   id: string;
@@ -42,6 +44,10 @@ export interface ClientMarqueeItem {
   id: string;
   name: string;
   sector: string;
+  /** Optional company logo/icon path (SVG, PNG, or WebP); falls back to the default gold emblem when omitted. */
+  logoSrc?: string;
+  /** Optional accessible label for the company logo/icon. */
+  logoAlt?: string;
 }
 
 export const MAIN_SERVICES: MainServiceCard[] = [
@@ -50,7 +56,7 @@ export const MAIN_SERVICES: MainServiceCard[] = [
     indexLabel: '01',
     title: 'التصميم والتنفيذ الداخلي والخارجي',
     description:
-      'نصيغ المساحات السكنية والتجارية برؤية معمارية متكاملة تجمع بين نقاء الخطوط، فخامة الخامات الطبيعية، ودقة التنفيذ الميداني حتى تسليم المفتاح.',
+      'نقدم حلولاً متكاملة للتصميم المعماري والداخلي والخارجي، من تطوير الفكرة والتصورات الإبداعية إلى الإشراف والتنفيذ بأعلى معايير الجودة',
     videoPriority: 1,
     videoAsset: SITE_CONFIG.videos.interiorExterior,
     inquiryTopic: 'التصميم والتنفيذ الداخلي والخارجي',
@@ -88,7 +94,7 @@ export const MAIN_SERVICES: MainServiceCard[] = [
   {
     id: 'gaming-rooms',
     indexLabel: '05',
-    title: 'تصميم وتنفيذ غرف الجيمنج',
+    title: 'تصميم وتنفيذ غرف الألعاب',
     description:
       'ننفذ غرف ألعاب احترافية تجمع بين العزل الصوتي المدروس، الإضاءة المعمارية الموجهة، وتنظيم الكابلات والأثاث المريح لأقصى تجربة تركيز وأداء.',
     videoPriority: 5,
@@ -98,6 +104,46 @@ export const MAIN_SERVICES: MainServiceCard[] = [
 ];
 
 export const SECTORS_LIST: SectorDefinition[] = [
+  {
+    id: 'hotels',
+    title: 'الفنادق',
+    description:
+      'أجنحة ضيافة واستقبالات فندقية فاخرة تعتمد على الرخام الطبيعي والتفاصيل الذهبية ومعايير الراحة الرفيعة.',
+    thumbnail: '/assets/aistudio/1797289141131_6dcdbbfe.jpg',
+    thumbnailAlt: 'تصميم جناح فندقي وغرفة نوم فاخرة بدرجات دافئة',
+    projectIds: [
+      'master-bedroom-suite',
+      'contemporary-formal-majlis',
+      'villa-courtyard-pergola',
+    ],
+  },
+  {
+    id: 'residential',
+    title: 'المنازل والفلل',
+    description:
+      'مجالس استقبال، أجنحة نوم، واجهات فلل وتنسيق أحواش بتوقيع معماري خاص يعكس الذوق الرفيع لساكنيها.',
+    thumbnail: '/assets/aistudio/1797288676761_232917b0.jpg',
+    thumbnailAlt: 'تصميم مجلس استقبال وفيلا سكنية فاخرة من أعمال زوايا',
+    projectIds: [
+      'contemporary-formal-majlis',
+      'villa-facade-entrance',
+      'villa-courtyard-pergola',
+      'master-bedroom-suite',
+    ],
+  },
+  {
+    id: 'retail',
+    title: 'المحلات التجارية',
+    description:
+      'واجهات عرض ومعارض تجارية مصممة لإبراز قيمة العلامة التجارية وتعزيز جاذبية المنتجات داخل المولات والأسواق.',
+    thumbnail: '/assets/aistudio/1797289645543_e3a7a4f8.jpg',
+    thumbnailAlt: 'تصميم معرض إبراهيم القرشي للعطور من أعمال زوايا',
+    projectIds: [
+      'ibraheem-al-qurashi-boutique',
+      'al-millionaire-grooming-facade',
+      'modern-barber-lounge',
+    ],
+  },
   {
     id: 'restaurants',
     title: 'المطاعم',
@@ -117,19 +163,6 @@ export const SECTORS_LIST: SectorDefinition[] = [
     projectIds: ['outdoor-courtyard-cafe', 'chicken-hut-restaurant'],
   },
   {
-    id: 'hotels',
-    title: 'الفنادق',
-    description:
-      'أجنحة ضيافة واستقبالات فندقية فاخرة تعتمد على الرخام الطبيعي والتفاصيل الذهبية ومعايير الراحة الرفيعة.',
-    thumbnail: '/assets/aistudio/1797289141131_6dcdbbfe.jpg',
-    thumbnailAlt: 'تصميم جناح فندقي وغرفة نوم فاخرة بدرجات دافئة',
-    projectIds: [
-      'master-bedroom-suite',
-      'contemporary-formal-majlis',
-      'villa-courtyard-pergola',
-    ],
-  },
-  {
     id: 'offices',
     title: 'المكاتب الإدارية',
     description:
@@ -144,30 +177,29 @@ export const SECTORS_LIST: SectorDefinition[] = [
     ],
   },
   {
-    id: 'retail',
-    title: 'المحلات التجارية',
+    id: 'furniture',
+    title: 'الأثاث',
     description:
-      'واجهات عرض ومعارض تجارية مصممة لإبراز قيمة العلامة التجارية وتعزيز جاذبية المنتجات داخل المولات والأسواق.',
-    thumbnail: '/assets/aistudio/1797289645543_e3a7a4f8.jpg',
-    thumbnailAlt: 'تصميم معرض إبراهيم القرشي للعطور من أعمال زوايا',
+      'تفصيل وتوريد قطع أثاث فاخرة حسب الطلب تجمع بين الأخشاب الطبيعية والرخام والتنجيد الراقي بتناسق تام مع المساحة.',
+    thumbnail: '/assets/sectors/furniture-living-set-marble.jpg',
+    thumbnailAlt: 'طقم أثاث صالة معيشة فاخر من أعمال زوايا',
     projectIds: [
-      'ibraheem-al-qurashi-boutique',
-      'al-millionaire-grooming-facade',
-      'modern-barber-lounge',
+      'furniture-living-set-ensemble',
+      'furniture-dining-walnut-set',
+      'furniture-bedroom-dressing-suite',
     ],
   },
   {
-    id: 'residential',
-    title: 'المنازل والفلل',
+    id: 'majlis',
+    title: 'المجالس',
     description:
-      'مجالس استقبال، أجنحة نوم، واجهات فلل وتنسيق أحواش بتوقيع معماري خاص يعكس الذوق الرفيع لساكنيها.',
-    thumbnail: '/assets/aistudio/1797288676761_232917b0.jpg',
-    thumbnailAlt: 'تصميم مجلس استقبال وفيلا سكنية فاخرة من أعمال زوايا',
+      'تصميم وتنفيذ مجالس استقبال رسمية وعصرية ببانوهات أنيقة، رخام طبيعي، وتفاصيل ذهبية مصقولة تعكس فخامة الضيافة.',
+    thumbnail: '/assets/sectors/majlis-neoclassical-luxury.jpg',
+    thumbnailAlt: 'مجلس استقبال فاخر بتفاصيل الرخام والذهب من أعمال زوايا',
     projectIds: [
       'contemporary-formal-majlis',
-      'villa-facade-entrance',
-      'villa-courtyard-pergola',
-      'master-bedroom-suite',
+      'majlis-neoclassical-grand',
+      'majlis-modern-travertine-wood',
     ],
   },
 ];
@@ -185,29 +217,23 @@ export const LUXURY_COUNTERS: LuxuryCounterItem[] = [
     prefix: '+',
     label: 'مشروع تم إنجازه',
   },
-  {
-    id: 'virtual-experiences',
-    target: 54,
-    prefix: '+',
-    label: 'تجربة افتراضية تفاعلية',
-  },
-  {
-    id: 'partnerships',
-    target: 40,
-    prefix: '+',
-    label: 'شراكة ناجحة',
-  },
 ];
 
 export const CLIENTS_MARQUEE: ClientMarqueeItem[] = [
-  { id: 'qurashi', name: 'إبراهيم القرشي للعطور', sector: 'معارض فاخرة' },
+  { id: 'hsa-group', name: 'مجموعة هائل سعيد أنعم وشركائه', sector: 'قطاع الأعمال والصناعة' },
+  { id: 'marriott-ibb', name: 'فندق ماريوت إب', sector: 'الفنادق والضيافة' },
+  { id: 'candle-hotel', name: 'فندق كاندل صنعاء', sector: 'الفنادق والضيافة' },
+  { id: 'qasr-alwishah', name: 'صالة قصر الوشاح', sector: 'القاعات والمناسبات' },
+  { id: 'nba-realestate', name: 'NBA العقارية', sector: 'التطوير العقاري' },
+  { id: 'alwajeeh-est', name: 'مؤسسة الوجيه', sector: 'شريك نجاح' },
+  { id: 'we-company', name: 'شركة we', sector: 'قطاع الشركات' },
   { id: 'united-insurance', name: 'المتحدة للتأمين', sector: 'قطاع الشركات' },
-  { id: 'zircon-dental', name: 'مركز زركون لطب الأسنان', sector: 'مراكز طبية' },
-  { id: 'al-anqari', name: 'مجموعة العنقري الدولية', sector: 'السفر والسياحة' },
-  { id: 'chicken-hut', name: 'تشيكن هت', sector: 'المطاعم والضيافة' },
-  { id: 'al-millionaire', name: 'مركز المليونير', sector: 'العناية والواجهات' },
-  { id: 'sanaa-villas', name: 'فلل وقصور صنعاء الخاصة', sector: 'سكني فاخر' },
-  { id: 'yemen-hospitality', name: 'مشاريع الضيافة والمقاهي', sector: 'كافيهات ومطاعم' },
+  { id: 'qurashi', name: 'إبراهيم القرشي', sector: 'معارض فاخرة' },
+  { id: 'alfaqeeh-gold', name: 'الفقي للذهب', sector: 'الذهب والمجوهرات' },
+  { id: 'abu-raed-villas', name: 'فلل أبو رائد', sector: 'سكني فاخر' },
+  { id: 'alashwal-electric', name: 'الأشول للكهرباء', sector: 'الكهرباء والطاقة' },
+  { id: 'mohammed-salah-co', name: 'شركة محمد صلاح', sector: 'قطاع الشركات' },
+  { id: 'alrawdah-group', name: 'مجموعة الروضة التجارية', sector: 'قطاع التجارة والأعمال' },
 ];
 
 /**

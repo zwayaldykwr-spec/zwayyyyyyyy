@@ -70,7 +70,7 @@ export const SITE_CONFIG = {
     },
   },
   whatsappDefaultMessage: {
-    ar: 'مرحباً بكم في زوايا للهندسة والتصميم وتنفيذ الديكور.\nأرغب في الاستفسار عن خدماتكم وتقديم تفاصيل مشروعي. أرجو التواصل معي.',
+    ar: 'مرحباً بكم في زوايا للهندسة وتصميم وتنفيذ الديكور. أرغب في الاستفسار عن خدماتكم وتقديم تفاصيل مشروعي. أرجو التواصل معي.',
     en: 'Hello ZAWAYA Engineering, Design & Interior Execution.\nI would like to inquire about your services and share my project details. Please get in touch with me.',
   },
   videos: {
@@ -174,21 +174,20 @@ export const SITE_CONFIG = {
       },
     } satisfies VideoAsset,
     virtualTours: {
-      src: '/assets/videos/virtual-tours/virtual-tour-3d.mp4',
-      srcWebm: '/assets/videos/virtual-tours/virtual-tour-3d.webm',
-      poster: '/assets/videos/virtual-tours/poster-3d.jpg',
-      posterWebp: '/assets/videos/virtual-tours/poster-3d.webp',
-      fallbackImage: '/assets/videos/virtual-tours/poster-3d.jpg',
+      src: '/assets/aistudio/127983-739777069_medium_04292415.mp4',
+      poster: '/assets/videos/virtual-tours/poster-3d-villa.jpg',
+      posterWebp: '/assets/videos/virtual-tours/poster-3d-villa.webp',
+      fallbackImage: '/assets/videos/virtual-tours/poster-3d-villa.jpg',
       alt: {
-        ar: 'جولة معمارية ثلاثية الأبعاد سلسة داخل تصميم داخلي عصري وفاخر من زوايا',
-        en: 'Smooth 3D interactive architectural walkthrough inside a modern luxury interior by ZAWAYA',
+        ar: 'جولة افتراضية ثلاثية الأبعاد داخل فيلا عصرية فاخرة بمسبح وشلال مائي وتصميم داخلي راقٍ من زوايا',
+        en: 'Interactive 3D architectural virtual tour inside a modern luxury villa with pool, waterfall, and refined interiors by ZAWAYA',
       },
     } satisfies VideoAsset,
     interiorExterior: {
-      src: '/assets/aistudio/IMG_6734_57203cd3.MP4',
-      poster: '/assets/videos/interior-exterior/poster.jpg',
-      posterWebp: '/assets/videos/interior-exterior/poster.webp',
-      fallbackImage: '/assets/videos/interior-exterior/poster.jpg',
+      src: '/assets/aistudio/gemini_generated_video_cc63017f_b62e22c2.mp4',
+      poster: '/assets/videos/interior-exterior/poster-interior-exterior-new.jpg',
+      posterWebp: '/assets/videos/interior-exterior/poster-interior-exterior-new.webp',
+      fallbackImage: '/assets/videos/interior-exterior/poster-interior-exterior-new.jpg',
       alt: {
         ar: 'عرض مرئي لخدمة التصميم والتنفيذ الداخلي والخارجي من مؤسسة زوايا',
         en: 'Visual reel of ZAWAYA interior and exterior design and execution service',

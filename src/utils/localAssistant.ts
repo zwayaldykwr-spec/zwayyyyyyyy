@@ -233,7 +233,7 @@ export function getLocalAssistantReply(
       intent: 'off_topic',
       text:
         lang === 'ar'
-          ? 'عذراً، أنا مساعد زوايا المحلي ومخصّص حصرياً للإجابة عن الاستفسارات المتعلقة بمؤسسة زوايا للهندسة والتصميم وتنفيذ الديكور وخدماتها وأعمالها وموقعها وطرق التواصل.'
+          ? 'عذراً، أنا مساعد زوايا المحلي ومخصّص حصرياً للإجابة عن الاستفسارات المتعلقة بمؤسسة زوايا لتصميم وتنفيذ الديكور وخدماتها وأعمالها وموقعها وطرق التواصل.'
           : 'Apologies—I am ZAWAYA’s local assistant dedicated exclusively to inquiries about ZAWAYA Engineering, Design & Interior Execution, including our services, portfolio, location, and contact details.',
       suggestedPrompts:
         lang === 'ar'
@@ -622,7 +622,7 @@ export function getLocalAssistantReply(
       intent: 'services_overview',
       text:
         lang === 'ar'
-          ? `تقدم مؤسسة زوايا للهندسة والتصميم وتنفيذ الديكور خمس فئات رئيسية من الخدمات المتكاملة:\n\n${overview}\n\nاختر أي تخصص ترغب في معرفة تفاصيله، أو اطلب استشارة لمشروعك مباشرة.`
+          ? `تقدم مؤسسة زوايا لتصميم وتنفيذ الديكور خمس فئات رئيسية من الخدمات المتكاملة:\n\n${overview}\n\nاختر أي تخصص ترغب في معرفة تفاصيله، أو اطلب استشارة لمشروعك مباشرة.`
           : `ZAWAYA Engineering, Design & Interior Execution provides five integrated service divisions:\n\n${overview}\n\nAsk about any specific division for its full scope, or request a consultation directly.`,
       suggestedPrompts:
         lang === 'ar'
@@ -726,7 +726,7 @@ export function getLocalAssistantReply(
       intent: 'greeting',
       text:
         lang === 'ar'
-          ? 'مرحباً بك في مؤسسة زوايا للهندسة والتصميم وتنفيذ الديكور! كيف يمكنني مساعدتك اليوم؟ يمكنك سؤالي عن خدماتنا، أعمالنا، مراحل العمل، موقعنا في صنعاء، أو طريقة طلب استشارة.'
+          ? 'مرحباً بك في مؤسسة زوايا لتصميم وتنفيذ الديكور! كيف يمكنني مساعدتك اليوم؟ يمكنك سؤالي عن خدماتنا، أعمالنا، مراحل العمل، موقعنا في صنعاء، أو طريقة طلب استشارة.'
           : 'Welcome to ZAWAYA Engineering, Design & Interior Execution! How can I help you today? You can ask about our services, portfolio, work process, Sana’a location, or how to request a consultation.',
       suggestedPrompts:
         lang === 'ar'

@@ -94,7 +94,7 @@ export function HeroSection({ onScrollToServices }: HeroSectionProps) {
                 className="h-px w-7 sm:w-11 bg-gradient-to-l from-[#D4AF37]/85 to-transparent"
               />
               <span className="text-[11px] sm:text-[13px] font-medium tracking-[0.06em] text-[#F3E5AB] [text-shadow:0_2px_12px_rgba(0,0,0,0.75)] whitespace-nowrap">
-                زوايا للهندسة وتصميم
+                زوايا لتصميم وتنفيذ الديكور
               </span>
               <span
                 aria-hidden="true"
@@ -104,9 +104,9 @@ export function HeroSection({ onScrollToServices }: HeroSectionProps) {
 
             {/* Primary Luxury Headline (H1) */}
             <h1 className="text-[28px] sm:text-5xl lg:text-[56px] font-bold text-white leading-[1.28] tracking-tight [text-shadow:0_4px_26px_rgba(0,0,0,0.72)]">
-              نحوّل المساحات إلى{' '}
+              نحوّل الأفكار إلى{' '}
               <span className="text-[#D4AF37] [text-shadow:0_4px_24px_rgba(0,0,0,0.75)]">
-                تحف معمارية
+                واقع
               </span>
             </h1>
 
