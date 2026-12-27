@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
-  LUXURY_COUNTERS,
   formatCounterDisplay,
   type LuxuryCounterItem,
 } from '../utils/sectorProjects';
@@ -9,6 +8,7 @@ import {
   computeSegmentProgress,
   computeTimelineScrollProgress,
 } from '../utils/statsTimeline';
+import { useSiteContent } from '../context/SiteContentContext';
 import { BrandPatternMark } from './BrandPatternLayer';
 
 interface CurveConnectorProps {
@@ -397,6 +397,10 @@ function TimelineMilestone({ item, index }: TimelineMilestoneProps) {
  * paths and gently pulsing golden starburst anchors — zero boxes or cards.
  */
 export function StatsSection() {
+  const { cms } = useSiteContent();
+  const visibleStats = cms.stats
+    .filter((s) => s.visible)
+    .sort((a, b) => a.order - b.order);
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lastProgressRef = useRef(-1);
   const [timelineProgress, setTimelineProgress] = useState(0);
@@ -446,7 +450,7 @@ export function StatsSection() {
     };
   }, []);
 
-  const totalSegments = Math.max(0, LUXURY_COUNTERS.length - 1);
+  const totalSegments = Math.max(0, visibleStats.length - 1);
 
   return (
     <section
@@ -456,10 +460,10 @@ export function StatsSection() {
     >
       <BrandPatternMark variant="stats" testId="pattern-stats" />
       <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-10">
-        {/* Open Canvas Timeline: 4 freestanding milestones linked by 3 scroll-drawn curved dotted SVG paths */}
+        {/* Open Canvas Timeline */}
         <div ref={timelineRef} className="relative">
-          {LUXURY_COUNTERS.map((item, index) => {
-            const hasNext = index < LUXURY_COUNTERS.length - 1;
+          {visibleStats.map((item, index) => {
+            const hasNext = index < visibleStats.length - 1;
             const segmentProgress = hasNext
               ? computeSegmentProgress(timelineProgress, index, totalSegments)
               : 0;

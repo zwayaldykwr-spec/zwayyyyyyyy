@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../data/siteConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface ZawayaLogoProps {
   /** 'auto' adapts wordmark to light/dark theme; 'light' forces white text (e.g. over hero media) */
@@ -15,6 +16,13 @@ export function ZawayaLogo({
   size = 'md',
   hideSubtext = false,
 }: ZawayaLogoProps) {
+  const { cms } = useSiteContent();
+  const primaryLogo = cms.settings.logoPrimarySrc || SITE_CONFIG.brand.logoPath;
+  const secondaryLogo = cms.settings.logoSecondarySrc || SITE_CONFIG.brand.logoWebpPath;
+  const isCustomPrimary = primaryLogo !== SITE_CONFIG.brand.logoPath;
+  const nameAr = cms.settings.siteNameAr || SITE_CONFIG.brand.nameAr;
+  const nameEn = cms.settings.siteNameEn || SITE_CONFIG.brand.nameEn;
+
   const fullHeightClass =
     size === 'sm'
       ? 'h-10'
@@ -41,10 +49,12 @@ export function ZawayaLogo({
           className={`relative inline-flex items-start justify-center overflow-hidden shrink-0 ${croppedBoxClass}`}
         >
           <picture className="w-[122%] h-[126%] shrink-0 flex items-start justify-center">
-            <source srcSet={SITE_CONFIG.brand.logoWebpPath} type="image/webp" />
+            {!isCustomPrimary && secondaryLogo && (
+              <source srcSet={secondaryLogo} type="image/webp" />
+            )}
             <img
-              src={SITE_CONFIG.brand.logoPath}
-              alt="شعار زوايا — ZAWAYA"
+              src={primaryLogo}
+              alt={`شعار ${nameAr} — ${nameEn}`}
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
@@ -54,10 +64,12 @@ export function ZawayaLogo({
         </span>
       ) : (
         <picture className="shrink-0 flex items-center">
-          <source srcSet={SITE_CONFIG.brand.logoWebpPath} type="image/webp" />
+          {!isCustomPrimary && secondaryLogo && (
+            <source srcSet={secondaryLogo} type="image/webp" />
+          )}
           <img
-            src={SITE_CONFIG.brand.logoPath}
-            alt="شعار زوايا — ZAWAYA"
+            src={primaryLogo}
+            alt={`شعار ${nameAr} — ${nameEn}`}
             decoding="async"
             fetchPriority="high"
             referrerPolicy="no-referrer"
@@ -71,7 +83,7 @@ export function ZawayaLogo({
           className={`inline-flex items-center gap-2 font-semibold leading-none transition-colors duration-200 ${textColor}`}
         >
           <span className="text-base sm:text-[18px] tracking-normal leading-none">
-            زوايا
+            {nameAr}
           </span>
           <span
             aria-hidden="true"
@@ -80,7 +92,7 @@ export function ZawayaLogo({
             |
           </span>
           <span className="font-sans tracking-[0.16em] text-[13px] sm:text-[14px] leading-none">
-            ZAWAYA
+            {nameEn}
           </span>
         </span>
       )}

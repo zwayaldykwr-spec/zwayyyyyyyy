@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '../data/siteConfig';
-import { buildWhatsAppUrl } from '../utils/consultation';
+import { useSiteContent } from '../context/SiteContentContext';
 import { WhatsAppIcon } from './SocialIcons';
 
 interface FloatingWhatsAppProps {
@@ -15,7 +15,11 @@ interface FloatingWhatsAppProps {
  * without cluttering content or exceeding mobile sticky-height limits.
  */
 export function FloatingWhatsApp({ lang = 'ar', copy }: FloatingWhatsAppProps = {}) {
-  const whatsappUrl = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage[lang]);
+  const { getWhatsAppUrl } = useSiteContent();
+  const whatsappUrl =
+    lang === 'en'
+      ? getWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage.en)
+      : getWhatsAppUrl();
 
   return (
     <a

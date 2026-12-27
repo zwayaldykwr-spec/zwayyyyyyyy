@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import type { ThemeMode } from '../utils/theme';
-import { SITE_CONFIG } from '../data/siteConfig';
-import { buildWhatsAppUrl } from '../utils/consultation';
+import { useSiteContent } from '../context/SiteContentContext';
 import { ZawayaLogo } from './ZawayaLogo';
 
 interface NavbarProps {
@@ -11,18 +10,12 @@ interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
 }
 
-const NAV_ITEMS = [
-  { id: 'hero', label: 'الرئيسية' },
-  { id: 'reviews', label: 'آراء العملاء' },
-  { id: 'about', label: 'من نحن' },
-  { id: 'contact', label: 'اتصل بنا' },
-] as const;
-
 export function Navbar({
   theme,
   onToggleTheme,
   onNavigateSection,
 }: NavbarProps) {
+  const { cms, getWhatsAppUrl } = useSiteContent();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -54,7 +47,8 @@ export function Navbar({
     onNavigateSection(sectionId);
   };
 
-  const whatsappUrl = buildWhatsAppUrl(SITE_CONFIG.whatsappDefaultMessage.ar);
+  const whatsappUrl = getWhatsAppUrl();
+  const visibleNavItems = cms.settings.headerNavLinks.filter((item) => item.visible);
 
   const headerTone: 'auto' | 'light' = isScrolled ? 'auto' : 'light';
 
@@ -91,23 +85,31 @@ export function Navbar({
             aria-label="التنقل الرئيسي"
             className="hidden md:flex items-center gap-8 lg:gap-10"
           >
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLinkClick(item.id);
-                }}
-                className={`relative py-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-[#C5A059] dark:after:bg-[#D4AF37] after:scale-x-0 hover:after:scale-x-100 after:origin-center after:transition-transform after:duration-200 ${
-                  isScrolled
-                    ? 'text-[#111111]/85 hover:text-[#111111] dark:text-white/85 dark:hover:text-white'
-                    : 'text-white/90 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+            {visibleNavItems.map((item) => {
+              const isHash = item.href.startsWith('#');
+              const targetSection = isHash ? item.href.slice(1) : item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href || `#${item.id}`}
+                  target={isHash ? undefined : '_blank'}
+                  rel={isHash ? undefined : 'noopener noreferrer'}
+                  onClick={(e) => {
+                    if (isHash) {
+                      e.preventDefault();
+                      handleLinkClick(targetSection);
+                    }
+                  }}
+                  className={`relative py-1.5 text-[15px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-[#C5A059] dark:after:bg-[#D4AF37] after:scale-x-0 hover:after:scale-x-100 after:origin-center after:transition-transform after:duration-200 ${
+                    isScrolled
+                      ? 'text-[#111111]/85 hover:text-[#111111] dark:text-white/85 dark:hover:text-white'
+                      : 'text-white/90 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Zone 3: Smooth Light/Dark Mode Toggle + Mobile Hamburger */}

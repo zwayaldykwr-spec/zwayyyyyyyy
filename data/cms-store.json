@@ -1,0 +1,1411 @@
+{
+  "version": 7,
+  "updatedAt": "2026-12-27T05:16:51.194Z",
+  "sections": [
+    {
+      "key": "hero",
+      "label": "الواجهة الرئيسية (Hero)",
+      "description": "الفيديو السينمائي والعنوان الرئيسي وزر الاستشارة الفوري.",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "key": "services",
+      "label": "الخدمات الرئيسية",
+      "description": "بطاقات الخدمات الخمس مع الفيديوهات والصور والأوصاف.",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "key": "sectors",
+      "label": "حلول إبداعية بلا حدود (القطاعات)",
+      "description": "قطاعات زوايا ومعارض أعمال كل قطاع.",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "key": "journey",
+      "label": "رحلة العميل في زوايا",
+      "description": "خطوات منهجية العمل من المعاينة حتى تسليم المفتاح.",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "key": "reviews",
+      "label": "تقييمات العملاء",
+      "description": "ملخص التقييمات بالنجوم ونموذج إضافة تقييم جديد وبطاقات التقييمات.",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "key": "testimonials",
+      "label": "آراء وشهادات العملاء",
+      "description": "قسم مستقل لعرض شهادات العملاء المميزة (يظهر عند إضافة آراء).",
+      "visible": true,
+      "order": 5
+    },
+    {
+      "key": "beyond",
+      "label": "زوايا إبداع يتجدد",
+      "description": "قسم الرؤية والفيلا المعمارية التفاعلية ثلاثية الأبعاد.",
+      "visible": true,
+      "order": 6
+    },
+    {
+      "key": "stats",
+      "label": "إنجازاتنا بلغة الأرقام",
+      "description": "عدادات الإنجازات التفاعلية المرتبطة بالتمرير.",
+      "visible": true,
+      "order": 7
+    },
+    {
+      "key": "clients",
+      "label": "شركاء النجاح",
+      "description": "شريط شركاء النجاح المتحرك مع الشعارات والأيقونات المخصصة.",
+      "visible": true,
+      "order": 8
+    }
+  ],
+  "hero": {
+    "eyebrow": "زوايا لتصميم وتنفيذ الديكور",
+    "headlinePrefix": "نحوّل الأفكار إلى",
+    "headlineHighlight": "واقع",
+    "ctaLabel": "احجز استشارتك",
+    "ctaUrl": "",
+    "backgroundImage": "/assets/videos/hero/poster-luxury.webp",
+    "videoSrc": "/assets/videos/hero/zawaya-hero-luxury.mp4"
+  },
+  "sectorsSection": {
+    "heading": "حلول إبداعية بلا حدود",
+    "subtitle": "نصمم وننفذ مساحات استثنائية مصممة خصيصاً لطبيعة كل قطاع وهوية مشروعه.",
+    "eyebrowLabel": "قطاع زوايا",
+    "moreButtonLabel": "المزيد"
+  },
+  "journeySection": {
+    "eyebrow": "منهجية العمل",
+    "headingPrefix": "رحلة العميل في",
+    "headingHighlight": "زوايا",
+    "subtitle": "أربع خطوات هندسية واضحة تحوّل فكرتك إلى واقع ملموس بأعلى معايير الدقة.",
+    "steps": [
+      {
+        "id": "consultation-concept",
+        "stepNumber": "01",
+        "title": "المعاينة والفكرة",
+        "description": "دراسة المساحة وفهم ذوقك واحتياجات المشروع لوضع تصور معماري أولي متكامل.",
+        "iconName": "Compass"
+      },
+      {
+        "id": "design-3d-vr",
+        "stepNumber": "02",
+        "title": "التصميم 3D والواقع الافتراضي",
+        "description": "تحويل الفكرة إلى مجسم ثلاثي الأبعاد وجولة افتراضية تعيش تفاصيلها قبل التنفيذ.",
+        "iconName": "Box"
+      },
+      {
+        "id": "materials-approval",
+        "stepNumber": "03",
+        "title": "اعتماد الخامات",
+        "description": "انتقاء الرخام والأخشاب والإضاءة والتشطيبات بدقة عالية تضمن الفخامة والاستدامة.",
+        "iconName": "Layers"
+      },
+      {
+        "id": "execution-handover",
+        "stepNumber": "04",
+        "title": "التنفيذ وتسليم المفتاح",
+        "description": "إشراف هندسي متكامل في الموقع حتى استلام مساحتك جاهزة تماماً كما تخيلتها.",
+        "iconName": "KeyRound"
+      }
+    ]
+  },
+  "reviewsSection": {
+    "heading": "آراء وتقييمات عملائنا",
+    "subtitle": "ثقة عملائنا هي المعيار الحقيقي لجودة التصميم ودقة التنفيذ في زوايا.",
+    "formHeading": "أضف تقييمك الآن",
+    "formSubtitle": "شاركنا تجربتك مع فريق زوايا خلال ثوانٍ."
+  },
+  "testimonialsSection": {
+    "heading": "كلمات يعتز بها فريق زوايا",
+    "subtitle": "شهادات مختارة من عملائنا وشركائنا حول جودة التصميم والتنفيذ."
+  },
+  "beyondSection": {
+    "heading": "زوايا إبداع يتجدد",
+    "paragraph": "في زوايا، لا حدود للإبداع. نأخذك في رحلة استثنائية تتجاوز الواقع، حيث تلتقي التقنية بالخيال لنصنع تجارب لم تكن تتصورها.",
+    "imageSrc": "/assets/aistudio/1798335719200_1da9392b.jpg",
+    "imageAlt": "فيلا معمارية فاخرة طافية بلمسات ذهبية ومسبح — زوايا إبداع يتجدد"
+  },
+  "clientsSection": {
+    "heading": "شركاء النجاح"
+  },
+  "footer": {
+    "description": "مؤسسة زوايا لتصميم وتنفيذ الديكور. نبتكر مساحات سكنية وتجارية تجمع بين الدقة الهندسية، الفخامة العصرية، والتقنيات الافتراضية الحديثة.",
+    "branchTitle": "فرع صنعاء — اليمن",
+    "quickLinksTitle": "روابط سريعة",
+    "copyrightText": "مؤسسة زوايا لتصميم وتنفيذ الديكور — جميع الحقوق محفوظة.",
+    "locationLine": "صنعاء، الجمهورية اليمنية",
+    "backgroundImage": "",
+    "quickLinks": [
+      {
+        "id": "hero",
+        "label": "الرئيسية",
+        "href": "#hero",
+        "visible": true
+      },
+      {
+        "id": "services",
+        "label": "خدماتنا الرئيسية",
+        "href": "#services",
+        "visible": true
+      },
+      {
+        "id": "sectors",
+        "label": "حلول إبداعية بلا حدود",
+        "href": "#sectors",
+        "visible": true
+      },
+      {
+        "id": "reviews",
+        "label": "آراء وتقييمات عملائنا",
+        "href": "#reviews",
+        "visible": true
+      },
+      {
+        "id": "about",
+        "label": "من نحن",
+        "href": "#about",
+        "visible": true
+      },
+      {
+        "id": "stats",
+        "label": "إنجازاتنا",
+        "href": "#stats",
+        "visible": true
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "interior-exterior",
+      "indexLabel": "01",
+      "title": "التصميم والتنفيذ الداخلي والخارجي",
+      "description": "نقدم حلولاً متكاملة للتصميم المعماري والداخلي والخارجي، من تطوير الفكرة والتصورات الإبداعية إلى الإشراف والتنفيذ بأعلى معايير الجودة",
+      "iconName": "Compass",
+      "imageSrc": "",
+      "videoSrc": "/assets/aistudio/gemini_generated_video_cc63017f_b62e22c2.mp4",
+      "posterSrc": "/assets/videos/interior-exterior/poster-interior-exterior-new.webp",
+      "detailsUrl": "",
+      "inquiryTopic": "التصميم والتنفيذ الداخلي والخارجي",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "virtual-tours-3d",
+      "indexLabel": "02",
+      "title": "الجولات الافتراضية التفاعلية (3D)",
+      "description": "استكشف مشروعك بكل تفاصيله وإضاءته قبل البدء بالتنفيذ عبر جولات ثلاثية الأبعاد تفاعلية تمنحك حرية التجول ومعاينة كل زاوية بواقعية استثنائية.",
+      "iconName": "Box",
+      "imageSrc": "",
+      "videoSrc": "/assets/aistudio/127983-739777069_medium_04292415.mp4",
+      "posterSrc": "/assets/videos/virtual-tours/poster-3d-villa.webp",
+      "detailsUrl": "",
+      "inquiryTopic": "الجولات الافتراضية التفاعلية (3D)",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "virtual-reality",
+      "indexLabel": "03",
+      "title": "تقنيات الواقع الافتراضي",
+      "description": "نحول المخططات الهندسية إلى تجربة حسية غامرة بتقنيات الواقع الافتراضي لتعيش أجواء مساحتك المستقبلية وتعتمد الألوان والخامات بثقة تامة.",
+      "iconName": "Glasses",
+      "imageSrc": "",
+      "videoSrc": "/assets/videos/vr/virtual-reality-studio.mp4",
+      "posterSrc": "/assets/videos/vr/poster-vr-studio.webp",
+      "detailsUrl": "",
+      "inquiryTopic": "تقنيات الواقع الافتراضي",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "home-coffee-corners",
+      "indexLabel": "04",
+      "title": "تصميم وتنفيذ أركان القهوة المنزلية",
+      "description": "نبتكر أركان قهوة منزلية فاخرة مخصصة بدقة من الرخام الطبيعي والأخشاب الدافئة والإضاءة المخفية لتمنحك طقساً يومياً بمستوى المقاهي المختصة.",
+      "iconName": "Coffee",
+      "imageSrc": "",
+      "videoSrc": "/assets/videos/coffee/coffee-corner-home.mp4",
+      "posterSrc": "/assets/videos/coffee/poster-home-coffee.webp",
+      "detailsUrl": "",
+      "inquiryTopic": "تصميم وتنفيذ أركان القهوة المنزلية",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "gaming-rooms",
+      "indexLabel": "05",
+      "title": "تصميم وتنفيذ غرف الألعاب",
+      "description": "ننفذ غرف ألعاب احترافية تجمع بين العزل الصوتي المدروس، الإضاءة المعمارية الموجهة، وتنظيم الكابلات والأثاث المريح لأقصى تجربة تركيز وأداء.",
+      "iconName": "Gamepad2",
+      "imageSrc": "",
+      "videoSrc": "/assets/videos/gaming/gaming-room-luxury.mp4",
+      "posterSrc": "/assets/videos/gaming/poster-gaming-room.webp",
+      "detailsUrl": "",
+      "inquiryTopic": "تصميم وتنفيذ غرف الجيمنج",
+      "visible": true,
+      "order": 4
+    }
+  ],
+  "sectors": [
+    {
+      "id": "hotels",
+      "title": "الفنادق",
+      "description": "أجنحة ضيافة واستقبالات فندقية فاخرة تعتمد على الرخام الطبيعي والتفاصيل الذهبية ومعايير الراحة الرفيعة.",
+      "thumbnail": "/assets/aistudio/1797289141131_6dcdbbfe.jpg",
+      "thumbnailAlt": "تصميم جناح فندقي وغرفة نوم فاخرة بدرجات دافئة",
+      "iconName": "Hotel",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "residential",
+      "title": "المنازل والفلل",
+      "description": "مجالس استقبال، أجنحة نوم، واجهات فلل وتنسيق أحواش بتوقيع معماري خاص يعكس الذوق الرفيع لساكنيها.",
+      "thumbnail": "/assets/aistudio/1797288676761_232917b0.jpg",
+      "thumbnailAlt": "تصميم مجلس استقبال وفيلا سكنية فاخرة من أعمال زوايا",
+      "iconName": "Home",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "retail",
+      "title": "المحلات التجارية",
+      "description": "واجهات عرض ومعارض تجارية مصممة لإبراز قيمة العلامة التجارية وتعزيز جاذبية المنتجات داخل المولات والأسواق.",
+      "thumbnail": "/assets/aistudio/1797289645543_e3a7a4f8.jpg",
+      "thumbnailAlt": "تصميم معرض إبراهيم القرشي للعطور من أعمال زوايا",
+      "iconName": "Store",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "restaurants",
+      "title": "المطاعم",
+      "description": "تصميم وتنفيذ قاعات ضيافة وكونترات تشغيل بهوية بصرية جاذبة وتدفق حركة مدروس يرفع تجربة الزوار.",
+      "thumbnail": "/assets/aistudio/1797288511841_8b815f21.jpg",
+      "thumbnailAlt": "تصميم داخلي لمطعم بإضاءة هندسية من أعمال زوايا",
+      "iconName": "UtensilsCrossed",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "cafes",
+      "title": "الكافيهات",
+      "description": "مساحات قهوة داخلية وخارجية تمزج دفء الخامات والإضاءة المعمارية لصناعة أجواء راقية لا تُنسى.",
+      "thumbnail": "/assets/aistudio/1797289029090_1cb731d4.jpg",
+      "thumbnailAlt": "تصميم فناء وكافيه خارجي بلمسة حجرية معاصرة",
+      "iconName": "Coffee",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "offices",
+      "title": "المكاتب الإدارية",
+      "description": "بيئات عمل تنفيذية وصالات استقبال للشركات والمراكز الطبية تجمع الوقار المؤسسي وكفاءة التوزيع الوظيفي.",
+      "thumbnail": "/assets/aistudio/1797288447868_92c03f2c.jpg",
+      "thumbnailAlt": "مكتب إداري تنفيذي بتكسيات الخشب والرخام من أعمال زوايا",
+      "iconName": "Building2",
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": "furniture",
+      "title": "الأثاث",
+      "description": "تفصيل وتوريد قطع أثاث فاخرة حسب الطلب تجمع بين الأخشاب الطبيعية والرخام والتنجيد الراقي بتناسق تام مع المساحة.",
+      "thumbnail": "/assets/sectors/furniture-living-set-marble.jpg",
+      "thumbnailAlt": "طقم أثاث صالة معيشة فاخر من أعمال زوايا",
+      "iconName": "Armchair",
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": "majlis",
+      "title": "المجالس",
+      "description": "تصميم وتنفيذ مجالس استقبال رسمية وعصرية ببانوهات أنيقة، رخام طبيعي، وتفاصيل ذهبية مصقولة تعكس فخامة الضيافة.",
+      "thumbnail": "/assets/sectors/majlis-neoclassical-luxury.jpg",
+      "thumbnailAlt": "مجلس استقبال فاخر بتفاصيل الرخام والذهب من أعمال زوايا",
+      "iconName": "Sofa",
+      "visible": true,
+      "order": 7
+    }
+  ],
+  "projects": [
+    {
+      "id": "contemporary-formal-majlis",
+      "title": "مجلس استقبال عصري بتفاصيل الرخام والخشب",
+      "titleEn": "Contemporary Formal Majlis with Marble & Wood Detailing",
+      "description": "تصميم داخلي لمجلس استقبال فسيح يجمع بين الأرضيات الرخامية المزخرفة والتكسيات الخشبية المضلعة والأسقف الديكورية ذات الإضاءة المخفية وتفاصيل الشامباني.",
+      "descriptionEn": "A formal reception majlis pairing inlaid marble flooring, fluted timber wall paneling, recessed cove ceilings, and refined champagne metallic accents.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "hotels",
+        "residential",
+        "majlis"
+      ],
+      "images": [
+        {
+          "id": "contemporary-formal-majlis-img-1",
+          "src": "/assets/aistudio/1797288676761_232917b0.jpg",
+          "alt": "مجلس استقبال عصري فاخر من تصميم زوايا بتفاصيل الرخام والأخشاب والثريا الذهبية",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "contemporary-formal-majlis-img-1",
+      "services": [
+        "تصميم المجالس",
+        "التصميم الداخلي",
+        "تصميم الأسقف الديكورية"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "ibraheem-al-qurashi-boutique",
+      "title": "معرض إبراهيم القرشي للعطور",
+      "titleEn": "Ibraheem Al Qurashi Perfume Showroom",
+      "description": "تصميم معرض تجاري للعطور داخل مركز تسوق بواجهة زجاجية ممتدة وتفاصيل معدنية فاخرة مع أرفف عرض مضاءة وكونتر رخامي متناغم.",
+      "descriptionEn": "Luxury mall perfume boutique crafted with a frameless glass facade, champagne brass trim, backlit marble shelving, and custom display counters.",
+      "primaryCategory": "shops",
+      "sectorIds": [
+        "retail"
+      ],
+      "images": [
+        {
+          "id": "ibraheem-al-qurashi-boutique-img-1",
+          "src": "/assets/aistudio/1797289645543_e3a7a4f8.jpg",
+          "alt": "تصميم معرض إبراهيم القرشي للعطور بواجهة زجاجية وتكسيات رخام وإضاءة عرض",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "ibraheem-al-qurashi-boutique-img-1",
+      "services": [
+        "تصميم المحلات التجارية",
+        "تصميم المولات والمعارض",
+        "تصميم الأثاث والفرش"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "united-insurance-branch",
+      "title": "فرع المتحدة للتأمين — تصميم وتنفيذ متكامل",
+      "titleEn": "United Insurance Branch — Concept, Facade & Execution",
+      "description": "مشروع متكامل يشمل تصميم الواجهة الخارجية واستقبال خدمة العملاء وصولاً إلى التنفيذ الفعلي على أرض الواقع بتناغم بين الكونتر المنحني والإضاءة المعمارية وهوية المؤسسة.",
+      "descriptionEn": "An end-to-end commercial project spanning exterior storefront design, curved luminous reception concept, and completed real-world branch execution.",
+      "primaryCategory": "offices",
+      "sectorIds": [
+        "offices"
+      ],
+      "images": [
+        {
+          "id": "united-insurance-branch-img-1",
+          "src": "/assets/aistudio/1797288729221_94a12205.jpg",
+          "alt": "تنفيذ حقيقي لفرع المتحدة للتأمين بكونتر خدمة عملاء مضلع وإضاءة سقفية",
+          "caption": "التنفيذ الفعلي على أرض الواقع — صالة خدمة العملاء"
+        },
+        {
+          "id": "united-insurance-branch-img-2",
+          "src": "/assets/aistudio/1797288609626_6edd73ab.jpg",
+          "alt": "تصور التصميم الداخلي لاستقبال المتحدة للتأمين بكونتر أبيض منحنٍ مضاء",
+          "caption": "التصميم الداخلي — صالة الاستقبال والكونتر المنحني"
+        },
+        {
+          "id": "united-insurance-branch-img-3",
+          "src": "/assets/aistudio/1797289076723_dd319cd0.jpg",
+          "alt": "تصميم الواجهة الخارجية لفرع المتحدة للتأمين مع درج رخامي وإضاءة معمارية",
+          "caption": "تصميم الواجهة الخارجية والمدخل الرئيسي"
+        }
+      ],
+      "primaryImageId": "united-insurance-branch-img-1",
+      "services": [
+        "تصميم المكاتب والاستقبالات",
+        "تصميم الواجهات",
+        "تنفيذ الديكورات",
+        "أعمال التشطيب"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "master-bedroom-suite",
+      "title": "جناح غرفة نوم رئيسية ومعيشة خاصة",
+      "titleEn": "Master Bedroom Suite & Private Lounge",
+      "description": "تصميم داخلي هادئ لجناح نوم رئيسي يتصل بصالة معيشة خاصة، مع درجات البيج الدافئ، قواطع خشبية مضاءة، أسقف جبسية منحنية، وإضاءة معلقة مدروسة.",
+      "descriptionEn": "A tranquil master suite seamlessly flowing into a private sitting area, shaped with warm neutral upholstery, illuminated timber shelving, and sculpted ceiling coves.",
+      "primaryCategory": "interior",
+      "sectorIds": [
+        "hotels",
+        "residential"
+      ],
+      "images": [
+        {
+          "id": "master-bedroom-suite-img-1",
+          "src": "/assets/aistudio/1797289141131_6dcdbbfe.jpg",
+          "alt": "غرفة نوم رئيسية فاخرة بدرجات دافئة وسقف جبسي منحنٍ بإضاءة مخفية",
+          "caption": "منطقة النوم الرئيسية وتفاصيل السقف والإضاءة"
+        },
+        {
+          "id": "master-bedroom-suite-img-2",
+          "src": "/assets/aistudio/1797288567923_927761dc.jpg",
+          "alt": "صالة معيشة خاصة متصلة بغرفة النوم مع قاطع خشبي مضاء",
+          "caption": "الجلسة الخاصة والفاصل الخشبي المضاء"
+        }
+      ],
+      "primaryImageId": "master-bedroom-suite-img-1",
+      "services": [
+        "تصميم غرف النوم",
+        "التصميم الداخلي",
+        "تصميم الأثاث والفرش"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "villa-facade-entrance",
+      "title": "واجهة فيلا سكنية ومدخل معماري مهيب",
+      "titleEn": "Residential Villa Facade & Grand Portal",
+      "description": "تصميم معماري خارجي لمبنى سكني بتكسيات حجرية متناسقة، مدخل مزدوج الارتفاع مؤطّر بأعمدة وإضاءة ليلية خطية تبرز تدرج الدرج وتكوين الكتل.",
+      "descriptionEn": "Contemporary neoclassical stone-clad villa facade featuring a double-height architectural entrance portal, columns, illuminated steps, and coordinated site paving.",
+      "primaryCategory": "exterior",
+      "sectorIds": [
+        "residential"
+      ],
+      "images": [
+        {
+          "id": "villa-facade-entrance-img-1",
+          "src": "/assets/aistudio/FB_IMG_1797286393973_1d6b8ea5.jpg",
+          "alt": "تصميم واجهة فيلا سكنية ومدخل رئيسي مضاء في المساء من أعمال زوايا",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "villa-facade-entrance-img-1",
+      "services": [
+        "التصاميم المعمارية",
+        "تصميم الواجهات",
+        "تنسيق المواقع"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "villa-courtyard-pergola",
+      "title": "تنسيق حوش فيلا مع برجولا خشبية ومسطح مائي",
+      "titleEn": "Villa Courtyard Landscape, Timber Pergola & Water Basin",
+      "description": "تصميم خارجي وتنسيق موقع لفناء منزلي يضم جلسة مظللة ببرجولا خشبية ومسطحاً مائياً مدمجاً وممرات حجرية هندسية محاطة بالمسطحات الخضراء.",
+      "descriptionEn": "Residential courtyard landscape combining a slatted timber pergola lounge, integrated plunge water basin, geometric stepping stones, and architectural planters.",
+      "primaryCategory": "exterior",
+      "sectorIds": [
+        "hotels",
+        "residential"
+      ],
+      "images": [
+        {
+          "id": "villa-courtyard-pergola-img-1",
+          "src": "/assets/aistudio/1797289885237_d9471275.jpg",
+          "alt": "منظور علوي لتنسيق حوش فيلا مع برجولا خشبية وجلسة خارجية ومسبح صغير",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "villa-courtyard-pergola-img-1",
+      "services": [
+        "التصميم الخارجي",
+        "تنسيق المواقع",
+        "التصاميم المعمارية"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": "outdoor-courtyard-cafe",
+      "title": "فناء وكافيه خارجي بلمسة حجرية معاصرة",
+      "titleEn": "Architectural Outdoor Courtyard & Cafe Pavilion",
+      "description": "مساحة ضيافة وكافيه خارجي تمزج بين الجدار الحجري التراثي والأقواس السوداء المضاءة وممر خرساني متدرج محاط بالشلالات الجدارية والنباتات.",
+      "descriptionEn": "Open-air hospitality courtyard uniting heritage stone masonry with backlit dark steel arches, stepped walkways, water features, and minimalist lighting.",
+      "primaryCategory": "commercial",
+      "sectorIds": [
+        "restaurants",
+        "cafes"
+      ],
+      "images": [
+        {
+          "id": "outdoor-courtyard-cafe-img-1",
+          "src": "/assets/aistudio/1797289029090_1cb731d4.jpg",
+          "alt": "تصميم فناء وكافيه خارجي مع أقواس مضاءة وممر حجري ونباتات طبيعية",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "outdoor-courtyard-cafe-img-1",
+      "services": [
+        "تصميم الكافيهات والمساحات التجارية",
+        "التصميم الخارجي",
+        "تنسيق المواقع"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": "zircon-dental-reception",
+      "title": "استقبال مركز زركون لتقويم وزراعة الأسنان",
+      "titleEn": "Zircon Dental Center Reception",
+      "description": "تصميم استقبال لمركز طبي تخصصي يعتمد على كونتر يجمع بين الرخام الطبيعي والخشب الدافئ، مع جدار هندسي مضاء بإضاءة غير مباشرة وخطوط إضاءة سقفية.",
+      "descriptionEn": "Specialist dental clinic reception centered on a marble-and-oak desk, geometric backlit wall relief, and crisp linear architectural lighting.",
+      "primaryCategory": "offices",
+      "sectorIds": [
+        "offices"
+      ],
+      "images": [
+        {
+          "id": "zircon-dental-reception-img-1",
+          "src": "/assets/aistudio/1797288921223_fda88067.jpg",
+          "alt": "استقبال مركز زركون لطب الأسنان بكونتر رخامي وخشبي وجدار هندسي مضاء",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "zircon-dental-reception-img-1",
+      "services": [
+        "تصميم المكاتب والاستقبالات",
+        "التصميم الداخلي",
+        "تنفيذ الديكورات"
+      ],
+      "linkUrl": "",
+      "featured": true,
+      "visible": true,
+      "order": 7
+    },
+    {
+      "id": "al-anqari-travel-reception",
+      "title": "استقبال مجموعة العنقري الدولية للسفر والسياحة",
+      "titleEn": "Al-Anqari International Travel Agency Reception",
+      "description": "مقترحان تصميميان لصالة استقبال وكالة سفر دولية، يبرزان التباين بين الخطوط الهندسية الجريئة والانحناءات العضوية ضمن تكسيات خشبية ورخامية متكاملة.",
+      "descriptionEn": "Two distinct architectural reception concepts for an international travel agency, balancing crisp angular lines and curved wood-slat canopies against marble surrounds.",
+      "primaryCategory": "offices",
+      "sectorIds": [
+        "offices"
+      ],
+      "images": [
+        {
+          "id": "al-anqari-travel-reception-img-1",
+          "src": "/assets/aistudio/1797288885939_b9962fb6.jpg",
+          "alt": "تصميم استقبال مجموعة العنقري الدولية بخطوط هندسية مضاءة وتكسيات خشبية",
+          "caption": "المقترح التصميمي الأول — خطوط هندسية ديناميكية"
+        },
+        {
+          "id": "al-anqari-travel-reception-img-2",
+          "src": "/assets/aistudio/1797288792203_c09a8efb.jpg",
+          "alt": "تصميم استقبال مجموعة العنقري الدولية بمظلة خشبية وانحناءات جدارية",
+          "caption": "المقترح التصميمي الثاني — مظلة خشبية وانحناءات انسيابية"
+        }
+      ],
+      "primaryImageId": "al-anqari-travel-reception-img-1",
+      "services": [
+        "تصميم المكاتب والاستقبالات",
+        "التصميم التجاري"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 8
+    },
+    {
+      "id": "al-millionaire-grooming-facade",
+      "title": "واجهة مركز المليونير للحلاقة والعناية بالرجل",
+      "titleEn": "Al-Millionaire Men's Grooming Center Facade",
+      "description": "واجهة تجارية جريئة بطابع معاصر تجمع بين الشبكة الهندسية الداكنة والإضاءة الخطية الرأسية ومدخل زجاجي يكشف عمق المساحة الداخلية.",
+      "descriptionEn": "Bold contemporary retail facade uniting dark geometric latticework, vertical architectural lighting, and a clear glass entry framing the stone interior.",
+      "primaryCategory": "shops",
+      "sectorIds": [
+        "retail"
+      ],
+      "images": [
+        {
+          "id": "al-millionaire-grooming-facade-img-1",
+          "src": "/assets/aistudio/1797288986664_59489fa3.jpg",
+          "alt": "تصميم واجهة مركز المليونير للحلاقة والعناية بالرجل بأقواس سوداء مضاءة",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "al-millionaire-grooming-facade-img-1",
+      "services": [
+        "تصميم المحلات التجارية",
+        "تصميم الواجهات"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 9
+    },
+    {
+      "id": "chicken-hut-restaurant",
+      "title": "تصميم داخلي لمطعم تشيكن هت",
+      "titleEn": "Chicken Hut Restaurant Interior",
+      "description": "تصميم مطعم وجبات سريعة بهوية بصرية حيوية، سقف صناعي مكشوف بإضاءات هندسية متتابعة، كونتر طلبات مضلع، ومناطق جلوس مريحة بإرشادات واضحة للحركة.",
+      "descriptionEn": "Fast-casual restaurant interior defined by chevron linear ceiling lighting, fluted service counter, velvet dining seating, and clear guest wayfinding.",
+      "primaryCategory": "commercial",
+      "sectorIds": [
+        "restaurants",
+        "cafes"
+      ],
+      "images": [
+        {
+          "id": "chicken-hut-restaurant-img-1",
+          "src": "/assets/aistudio/1797288511841_8b815f21.jpg",
+          "alt": "التصميم الداخلي لمطعم تشيكن هت بإضاءات سقف هندسية وجلسات مريحة",
+          "caption": "صالة الطعام والإضاءة الهندسية للسقف"
+        },
+        {
+          "id": "chicken-hut-restaurant-img-2",
+          "src": "/assets/aistudio/1797289190680_160a12bd.jpg",
+          "alt": "منطقة الكونتر والطلبات في مطعم تشيكن هت مع نباتات معلقة وإضاءة حديثة",
+          "caption": "كونتر الطلبات وتفاصيل النباتات المعلقة"
+        }
+      ],
+      "primaryImageId": "chicken-hut-restaurant-img-1",
+      "services": [
+        "تصميم الكافيهات والمساحات التجارية",
+        "التصميم الداخلي",
+        "تنفيذ الديكورات"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 10
+    },
+    {
+      "id": "executive-office-marble",
+      "title": "مكتب إداري تنفيذي بتكسيات الخشب والرخام",
+      "titleEn": "Executive Office with Timber Slats & Marble Backdrop",
+      "description": "تصميم مكتب إداري أنيق يجمع بين جدار رخامي بارز وتجويفات مقوّسة مضاءة وتكسيات خشبية دافئة مع إضاءة سقفية موجهة لبيئة عمل احترافية.",
+      "descriptionEn": "Refined executive office combining a marble centerpiece wall, illuminated arched niches, fluted oak joinery, and architectural track lighting.",
+      "primaryCategory": "offices",
+      "sectorIds": [
+        "offices"
+      ],
+      "images": [
+        {
+          "id": "executive-office-marble-img-1",
+          "src": "/assets/aistudio/1797288447868_92c03f2c.jpg",
+          "alt": "تصميم مكتب إداري تنفيذي بجدار رخامي وتكسيات خشبية وإضاءة مخفية",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "executive-office-marble-img-1",
+      "services": [
+        "تصميم المكاتب والاستقبالات",
+        "التصميم الداخلي",
+        "تصميم الأثاث والفرش"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 11
+    },
+    {
+      "id": "modern-barber-lounge",
+      "title": "استقبال صالون حلاقة عصري بخامات المايكروسمنت والخشب",
+      "titleEn": "Minimalist Barber Lounge Reception in Microcement & Oak",
+      "description": "مساحة استقبال عصرية تجمع بين كونتر مايكروسمنت منحنٍ بإضاءة سفلية دافئة وشرائح خشب البلوط وإضاءات خطية معلقة بطابع هادئ ومتوازن.",
+      "descriptionEn": "Contemporary grooming reception uniting a curved microcement desk with warm under-lighting, vertical oak slats, marble accent backdrop, and suspended linear fixtures.",
+      "primaryCategory": "shops",
+      "sectorIds": [
+        "retail"
+      ],
+      "images": [
+        {
+          "id": "modern-barber-lounge-img-1",
+          "src": "/assets/aistudio/1797289262511_c1c87630.jpg",
+          "alt": "تصميم استقبال صالون حلاقة عصري بكونتر إسمنتي منحنٍ وخشب طبيعي وإضاءات خطية",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "modern-barber-lounge-img-1",
+      "services": [
+        "تصميم المحلات التجارية",
+        "تصميم المكاتب والاستقبالات"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 12
+    },
+    {
+      "id": "furniture-living-set-ensemble",
+      "title": "طقم صالة معيشة مخصص بالرخام والخشب الدافئ",
+      "titleEn": "Bespoke Living Room Furniture Ensemble in Marble & Warm Oak",
+      "description": "تشكيلة أثاث مخصصة لصالة المعيشة تضم أريكة منحنية بقماش البوكلية الدافئ، كراسي جانبية من الجلد والخشب الطبيعي، طاولة وسط من حجر الترافرتين بقواعد نحاسية، وبوفيه خشبي مضلع.",
+      "descriptionEn": "Custom living room furniture featuring a sculpted curved bouclé sofa, walnut and leather armchairs, a honed travertine coffee table with brushed brass legs, and a fluted oak console.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "furniture"
+      ],
+      "images": [
+        {
+          "id": "furniture-living-set-ensemble-img-1",
+          "src": "/assets/sectors/furniture-living-set-marble.jpg",
+          "alt": "طقم أثاث صالة معيشة فاخر بأريكة منحنية وطاولة رخام ترافرتين من زوايا",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "furniture-living-set-ensemble-img-1",
+      "services": [
+        "تصميم الأثاث والفرش",
+        "تنفيذ الأثاث الخاص",
+        "التصميم الداخلي"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 13
+    },
+    {
+      "id": "furniture-dining-walnut-set",
+      "title": "طقم طعام رسمي من خشب الجوز وتفاصيل الشامباني",
+      "titleEn": "Bespoke Formal Dining Set in American Walnut & Champagne Brass",
+      "description": "طاولة طعام مصممة حسب الطلب من خشب الجوز الطبيعي مع قواعد معمارية وتطعيمات معدنية ذهبية، ثمانية كراسٍ مكسوة بالمخمل الهادئ، وبوفيه جانبي بسطح رخامي متناغم.",
+      "descriptionEn": "Custom solid walnut dining table with sculptural base and champagne brass accents, paired with eight curved-back velvet chairs and a marble-topped oak sideboard.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "furniture"
+      ],
+      "images": [
+        {
+          "id": "furniture-dining-walnut-set-img-1",
+          "src": "/assets/sectors/furniture-dining-walnut-brass.jpg",
+          "alt": "طقم طاولة طعام فاخرة من خشب الجوز مع كراسٍ مخملية وبوفيه رخامي من زوايا",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "furniture-dining-walnut-set-img-1",
+      "services": [
+        "تصميم الأثاث والفرش",
+        "تفصيل غرف الطعام"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 14
+    },
+    {
+      "id": "furniture-bedroom-dressing-suite",
+      "title": "أثاث غرفة نوم وخزانة زجاجية بتفاصيل رخامية",
+      "titleEn": "Bespoke Bedroom Furniture, Glass Wardrobe & Marble Vanity",
+      "description": "تنفيذ متكامل لأثاث غرف النوم يشمل سريراً منجداً بتصميم هندسي مريح، خزائن زجاجية مضاءة بإطارات خشب الجوز، وطاولة تزيين معلقة بسطح رخامي ومرآة بإطار ذهبي مصقول.",
+      "descriptionEn": "Custom bedroom joinery combining an upholstered channel-tufted bed, illuminated tinted glass wardrobes in warm walnut, and a floating marble vanity with brushed brass mirror.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "furniture"
+      ],
+      "images": [
+        {
+          "id": "furniture-bedroom-dressing-suite-img-1",
+          "src": "/assets/sectors/furniture-bespoke-dressing-console.jpg",
+          "alt": "أثاث غرفة نوم مخصص مع خزائن زجاجية مضاءة وطاولة تزيين رخامية من زوايا",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "furniture-bedroom-dressing-suite-img-1",
+      "services": [
+        "تفصيل غرف النوم والخزائن",
+        "تصميم الأثاث والفرش"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 15
+    },
+    {
+      "id": "majlis-neoclassical-grand",
+      "title": "مجلس استقبال نيو كلاسيك بالرخام والبانوهات الذهبية",
+      "titleEn": "Grand Neoclassical Reception Majlis with Marble & Champagne Trim",
+      "description": "مجلس ضيافة فاخر بارتفاع مزدوج يجمع بين البانوهات الكلاسيكية المطعّمة بشرائح الشامباني الذهبية، أرضيات رخام كلكتا مطعّمة، وجلسات منحنية مصممة خصيصاً مع ثريا دافئة.",
+      "descriptionEn": "Double-height neoclassical formal majlis with ivory boiserie moldings, brushed champagne metal trim, inlaid Calacatta marble floors, and custom curved sofa seating.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "majlis"
+      ],
+      "images": [
+        {
+          "id": "majlis-neoclassical-grand-img-1",
+          "src": "/assets/sectors/majlis-neoclassical-luxury.jpg",
+          "alt": "مجلس استقبال نيو كلاسيك فاخر ببانوهات عاجية وتفاصيل ذهبية وأرضية رخامية",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "majlis-neoclassical-grand-img-1",
+      "services": [
+        "تصميم المجالس",
+        "التصميم الداخلي",
+        "تنفيذ الديكورات"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 16
+    },
+    {
+      "id": "majlis-modern-travertine-wood",
+      "title": "مجلس عصري فاخر بتكسيات الخشب المضلع والرخام",
+      "titleEn": "Contemporary Luxury Majlis with Fluted Walnut & Travertine Marble",
+      "description": "تصميم مجلس معاصر متوازن يدمج ألواح الرخام الطبيعي المتقابلة مع شرائح خشب الجوز المضلعة والإضاءة المخفية، وجلسة واسعة بألوان حيادية دافئة وطاولات نحاسية مصقولة.",
+      "descriptionEn": "Contemporary formal majlis pairing book-matched travertine marble slabs with fluted walnut paneling, recessed warm LED strips, cream bouclé modular seating, and brushed brass tables.",
+      "primaryCategory": "homes",
+      "sectorIds": [
+        "majlis"
+      ],
+      "images": [
+        {
+          "id": "majlis-modern-travertine-wood-img-1",
+          "src": "/assets/sectors/majlis-modern-warm-wood.jpg",
+          "alt": "مجلس عصري فاخر بتكسيات الخشب المضلع والرخام وجلسة كريمية دافئة",
+          "caption": ""
+        }
+      ],
+      "primaryImageId": "majlis-modern-travertine-wood-img-1",
+      "services": [
+        "تصميم المجالس",
+        "التصميم الداخلي",
+        "تصميم الأسقف الديكورية"
+      ],
+      "linkUrl": "",
+      "featured": false,
+      "visible": true,
+      "order": 17
+    }
+  ],
+  "partners": [
+    {
+      "id": "hsa-group",
+      "name": "مجموعة هائل سعيد أنعم وشركائه",
+      "sector": "قطاع الأعمال والصناعة",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "مجموعة هائل سعيد أنعم وشركائه",
+      "iconName": "",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "marriott-ibb",
+      "name": "فندق ماريوت إب",
+      "sector": "الفنادق والضيافة",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "فندق ماريوت إب",
+      "iconName": "",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "candle-hotel",
+      "name": "فندق كاندل صنعاء",
+      "sector": "الفنادق والضيافة",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "فندق كاندل صنعاء",
+      "iconName": "",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "qasr-alwishah",
+      "name": "صالة قصر الوشاح",
+      "sector": "القاعات والمناسبات",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "صالة قصر الوشاح",
+      "iconName": "",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "nba-realestate",
+      "name": "NBA العقارية",
+      "sector": "التطوير العقاري",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "NBA العقارية",
+      "iconName": "",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "alwajeeh-est",
+      "name": "مؤسسة الوجيه",
+      "sector": "شريك نجاح",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "مؤسسة الوجيه",
+      "iconName": "",
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": "we-company",
+      "name": "شركة we",
+      "sector": "قطاع الشركات",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "شركة we",
+      "iconName": "",
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": "united-insurance",
+      "name": "المتحدة للتأمين",
+      "sector": "قطاع الشركات",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "المتحدة للتأمين",
+      "iconName": "",
+      "visible": true,
+      "order": 7
+    },
+    {
+      "id": "qurashi",
+      "name": "إبراهيم القرشي",
+      "sector": "معارض فاخرة",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "إبراهيم القرشي",
+      "iconName": "",
+      "visible": true,
+      "order": 8
+    },
+    {
+      "id": "alfaqeeh-gold",
+      "name": "الفقي للذهب",
+      "sector": "الذهب والمجوهرات",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "الفقي للذهب",
+      "iconName": "",
+      "visible": true,
+      "order": 9
+    },
+    {
+      "id": "abu-raed-villas",
+      "name": "فلل أبو رائد",
+      "sector": "سكني فاخر",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "فلل أبو رائد",
+      "iconName": "",
+      "visible": true,
+      "order": 10
+    },
+    {
+      "id": "alashwal-electric",
+      "name": "الأشول للكهرباء",
+      "sector": "الكهرباء والطاقة",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "الأشول للكهرباء",
+      "iconName": "",
+      "visible": true,
+      "order": 11
+    },
+    {
+      "id": "mohammed-salah-co",
+      "name": "شركة محمد صلاح",
+      "sector": "قطاع الشركات",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "شركة محمد صلاح",
+      "iconName": "",
+      "visible": true,
+      "order": 12
+    },
+    {
+      "id": "alrawdah-group",
+      "name": "مجموعة الروضة التجارية",
+      "sector": "قطاع التجارة والأعمال",
+      "description": "",
+      "url": "",
+      "logoSrc": "",
+      "logoAlt": "مجموعة الروضة التجارية",
+      "iconName": "",
+      "visible": true,
+      "order": 13
+    }
+  ],
+  "testimonials": [],
+  "gallery": [
+    {
+      "id": "gal-contemporary-formal-majlis-1",
+      "src": "/assets/aistudio/1797288676761_232917b0.jpg",
+      "alt": "مجلس استقبال عصري فاخر من تصميم زوايا بتفاصيل الرخام والأخشاب والثريا الذهبية",
+      "title": "مجلس استقبال عصري بتفاصيل الرخام والخشب",
+      "caption": "تصميم داخلي لمجلس استقبال فسيح يجمع بين الأرضيات الرخامية المزخرفة والتكسيات الخشبية المضلعة والأسقف الديكورية",
+      "category": "homes",
+      "sectorId": "hotels",
+      "visible": true,
+      "order": 0,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-ibraheem-al-qurashi-boutique-2",
+      "src": "/assets/aistudio/1797289645543_e3a7a4f8.jpg",
+      "alt": "تصميم معرض إبراهيم القرشي للعطور بواجهة زجاجية وتكسيات رخام وإضاءة عرض",
+      "title": "معرض إبراهيم القرشي للعطور",
+      "caption": "تصميم معرض تجاري للعطور داخل مركز تسوق بواجهة زجاجية ممتدة وتفاصيل معدنية فاخرة مع أرفف عرض مضاءة وكونتر رخامي",
+      "category": "shops",
+      "sectorId": "retail",
+      "visible": true,
+      "order": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-united-insurance-branch-3",
+      "src": "/assets/aistudio/1797288729221_94a12205.jpg",
+      "alt": "تنفيذ حقيقي لفرع المتحدة للتأمين بكونتر خدمة عملاء مضلع وإضاءة سقفية",
+      "title": "فرع المتحدة للتأمين — تصميم وتنفيذ متكامل",
+      "caption": "التنفيذ الفعلي على أرض الواقع — صالة خدمة العملاء",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 2,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-united-insurance-branch-4",
+      "src": "/assets/aistudio/1797288609626_6edd73ab.jpg",
+      "alt": "تصور التصميم الداخلي لاستقبال المتحدة للتأمين بكونتر أبيض منحنٍ مضاء",
+      "title": "فرع المتحدة للتأمين — تصميم وتنفيذ متكامل",
+      "caption": "التصميم الداخلي — صالة الاستقبال والكونتر المنحني",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 3,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-united-insurance-branch-5",
+      "src": "/assets/aistudio/1797289076723_dd319cd0.jpg",
+      "alt": "تصميم الواجهة الخارجية لفرع المتحدة للتأمين مع درج رخامي وإضاءة معمارية",
+      "title": "فرع المتحدة للتأمين — تصميم وتنفيذ متكامل",
+      "caption": "تصميم الواجهة الخارجية والمدخل الرئيسي",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 4,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-master-bedroom-suite-6",
+      "src": "/assets/aistudio/1797289141131_6dcdbbfe.jpg",
+      "alt": "غرفة نوم رئيسية فاخرة بدرجات دافئة وسقف جبسي منحنٍ بإضاءة مخفية",
+      "title": "جناح غرفة نوم رئيسية ومعيشة خاصة",
+      "caption": "منطقة النوم الرئيسية وتفاصيل السقف والإضاءة",
+      "category": "interior",
+      "sectorId": "hotels",
+      "visible": true,
+      "order": 5,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-master-bedroom-suite-7",
+      "src": "/assets/aistudio/1797288567923_927761dc.jpg",
+      "alt": "صالة معيشة خاصة متصلة بغرفة النوم مع قاطع خشبي مضاء",
+      "title": "جناح غرفة نوم رئيسية ومعيشة خاصة",
+      "caption": "الجلسة الخاصة والفاصل الخشبي المضاء",
+      "category": "interior",
+      "sectorId": "hotels",
+      "visible": true,
+      "order": 6,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-villa-facade-entrance-8",
+      "src": "/assets/aistudio/FB_IMG_1797286393973_1d6b8ea5.jpg",
+      "alt": "تصميم واجهة فيلا سكنية ومدخل رئيسي مضاء في المساء من أعمال زوايا",
+      "title": "واجهة فيلا سكنية ومدخل معماري مهيب",
+      "caption": "تصميم معماري خارجي لمبنى سكني بتكسيات حجرية متناسقة، مدخل مزدوج الارتفاع مؤطّر بأعمدة وإضاءة ليلية خطية تبرز ت",
+      "category": "exterior",
+      "sectorId": "residential",
+      "visible": true,
+      "order": 7,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-villa-courtyard-pergola-9",
+      "src": "/assets/aistudio/1797289885237_d9471275.jpg",
+      "alt": "منظور علوي لتنسيق حوش فيلا مع برجولا خشبية وجلسة خارجية ومسبح صغير",
+      "title": "تنسيق حوش فيلا مع برجولا خشبية ومسطح مائي",
+      "caption": "تصميم خارجي وتنسيق موقع لفناء منزلي يضم جلسة مظللة ببرجولا خشبية ومسطحاً مائياً مدمجاً وممرات حجرية هندسية محا",
+      "category": "exterior",
+      "sectorId": "hotels",
+      "visible": true,
+      "order": 8,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-outdoor-courtyard-cafe-10",
+      "src": "/assets/aistudio/1797289029090_1cb731d4.jpg",
+      "alt": "تصميم فناء وكافيه خارجي مع أقواس مضاءة وممر حجري ونباتات طبيعية",
+      "title": "فناء وكافيه خارجي بلمسة حجرية معاصرة",
+      "caption": "مساحة ضيافة وكافيه خارجي تمزج بين الجدار الحجري التراثي والأقواس السوداء المضاءة وممر خرساني متدرج محاط بالشلا",
+      "category": "commercial",
+      "sectorId": "restaurants",
+      "visible": true,
+      "order": 9,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-zircon-dental-reception-11",
+      "src": "/assets/aistudio/1797288921223_fda88067.jpg",
+      "alt": "استقبال مركز زركون لطب الأسنان بكونتر رخامي وخشبي وجدار هندسي مضاء",
+      "title": "استقبال مركز زركون لتقويم وزراعة الأسنان",
+      "caption": "تصميم استقبال لمركز طبي تخصصي يعتمد على كونتر يجمع بين الرخام الطبيعي والخشب الدافئ، مع جدار هندسي مضاء بإضاءة",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 10,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-al-anqari-travel-reception-12",
+      "src": "/assets/aistudio/1797288885939_b9962fb6.jpg",
+      "alt": "تصميم استقبال مجموعة العنقري الدولية بخطوط هندسية مضاءة وتكسيات خشبية",
+      "title": "استقبال مجموعة العنقري الدولية للسفر والسياحة",
+      "caption": "المقترح التصميمي الأول — خطوط هندسية ديناميكية",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 11,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-al-anqari-travel-reception-13",
+      "src": "/assets/aistudio/1797288792203_c09a8efb.jpg",
+      "alt": "تصميم استقبال مجموعة العنقري الدولية بمظلة خشبية وانحناءات جدارية",
+      "title": "استقبال مجموعة العنقري الدولية للسفر والسياحة",
+      "caption": "المقترح التصميمي الثاني — مظلة خشبية وانحناءات انسيابية",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 12,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-al-millionaire-grooming-facade-14",
+      "src": "/assets/aistudio/1797288986664_59489fa3.jpg",
+      "alt": "تصميم واجهة مركز المليونير للحلاقة والعناية بالرجل بأقواس سوداء مضاءة",
+      "title": "واجهة مركز المليونير للحلاقة والعناية بالرجل",
+      "caption": "واجهة تجارية جريئة بطابع معاصر تجمع بين الشبكة الهندسية الداكنة والإضاءة الخطية الرأسية ومدخل زجاجي يكشف عمق ا",
+      "category": "shops",
+      "sectorId": "retail",
+      "visible": true,
+      "order": 13,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-chicken-hut-restaurant-15",
+      "src": "/assets/aistudio/1797288511841_8b815f21.jpg",
+      "alt": "التصميم الداخلي لمطعم تشيكن هت بإضاءات سقف هندسية وجلسات مريحة",
+      "title": "تصميم داخلي لمطعم تشيكن هت",
+      "caption": "صالة الطعام والإضاءة الهندسية للسقف",
+      "category": "commercial",
+      "sectorId": "restaurants",
+      "visible": true,
+      "order": 14,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-chicken-hut-restaurant-16",
+      "src": "/assets/aistudio/1797289190680_160a12bd.jpg",
+      "alt": "منطقة الكونتر والطلبات في مطعم تشيكن هت مع نباتات معلقة وإضاءة حديثة",
+      "title": "تصميم داخلي لمطعم تشيكن هت",
+      "caption": "كونتر الطلبات وتفاصيل النباتات المعلقة",
+      "category": "commercial",
+      "sectorId": "restaurants",
+      "visible": true,
+      "order": 15,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-executive-office-marble-17",
+      "src": "/assets/aistudio/1797288447868_92c03f2c.jpg",
+      "alt": "تصميم مكتب إداري تنفيذي بجدار رخامي وتكسيات خشبية وإضاءة مخفية",
+      "title": "مكتب إداري تنفيذي بتكسيات الخشب والرخام",
+      "caption": "تصميم مكتب إداري أنيق يجمع بين جدار رخامي بارز وتجويفات مقوّسة مضاءة وتكسيات خشبية دافئة مع إضاءة سقفية موجهة ",
+      "category": "offices",
+      "sectorId": "offices",
+      "visible": true,
+      "order": 16,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-modern-barber-lounge-18",
+      "src": "/assets/aistudio/1797289262511_c1c87630.jpg",
+      "alt": "تصميم استقبال صالون حلاقة عصري بكونتر إسمنتي منحنٍ وخشب طبيعي وإضاءات خطية",
+      "title": "استقبال صالون حلاقة عصري بخامات المايكروسمنت والخشب",
+      "caption": "مساحة استقبال عصرية تجمع بين كونتر مايكروسمنت منحنٍ بإضاءة سفلية دافئة وشرائح خشب البلوط وإضاءات خطية معلقة بط",
+      "category": "shops",
+      "sectorId": "retail",
+      "visible": true,
+      "order": 17,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-furniture-living-set-ensemble-19",
+      "src": "/assets/sectors/furniture-living-set-marble.jpg",
+      "alt": "طقم أثاث صالة معيشة فاخر بأريكة منحنية وطاولة رخام ترافرتين من زوايا",
+      "title": "طقم صالة معيشة مخصص بالرخام والخشب الدافئ",
+      "caption": "تشكيلة أثاث مخصصة لصالة المعيشة تضم أريكة منحنية بقماش البوكلية الدافئ، كراسي جانبية من الجلد والخشب الطبيعي، ",
+      "category": "homes",
+      "sectorId": "furniture",
+      "visible": true,
+      "order": 18,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-furniture-dining-walnut-set-20",
+      "src": "/assets/sectors/furniture-dining-walnut-brass.jpg",
+      "alt": "طقم طاولة طعام فاخرة من خشب الجوز مع كراسٍ مخملية وبوفيه رخامي من زوايا",
+      "title": "طقم طعام رسمي من خشب الجوز وتفاصيل الشامباني",
+      "caption": "طاولة طعام مصممة حسب الطلب من خشب الجوز الطبيعي مع قواعد معمارية وتطعيمات معدنية ذهبية، ثمانية كراسٍ مكسوة بال",
+      "category": "homes",
+      "sectorId": "furniture",
+      "visible": true,
+      "order": 19,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-furniture-bedroom-dressing-suite-21",
+      "src": "/assets/sectors/furniture-bespoke-dressing-console.jpg",
+      "alt": "أثاث غرفة نوم مخصص مع خزائن زجاجية مضاءة وطاولة تزيين رخامية من زوايا",
+      "title": "أثاث غرفة نوم وخزانة زجاجية بتفاصيل رخامية",
+      "caption": "تنفيذ متكامل لأثاث غرف النوم يشمل سريراً منجداً بتصميم هندسي مريح، خزائن زجاجية مضاءة بإطارات خشب الجوز، وطاول",
+      "category": "homes",
+      "sectorId": "furniture",
+      "visible": true,
+      "order": 20,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-majlis-neoclassical-grand-22",
+      "src": "/assets/sectors/majlis-neoclassical-luxury.jpg",
+      "alt": "مجلس استقبال نيو كلاسيك فاخر ببانوهات عاجية وتفاصيل ذهبية وأرضية رخامية",
+      "title": "مجلس استقبال نيو كلاسيك بالرخام والبانوهات الذهبية",
+      "caption": "مجلس ضيافة فاخر بارتفاع مزدوج يجمع بين البانوهات الكلاسيكية المطعّمة بشرائح الشامباني الذهبية، أرضيات رخام كلك",
+      "category": "homes",
+      "sectorId": "majlis",
+      "visible": true,
+      "order": 21,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "gal-majlis-modern-travertine-wood-23",
+      "src": "/assets/sectors/majlis-modern-warm-wood.jpg",
+      "alt": "مجلس عصري فاخر بتكسيات الخشب المضلع والرخام وجلسة كريمية دافئة",
+      "title": "مجلس عصري فاخر بتكسيات الخشب المضلع والرخام",
+      "caption": "تصميم مجلس معاصر متوازن يدمج ألواح الرخام الطبيعي المتقابلة مع شرائح خشب الجوز المضلعة والإضاءة المخفية، وجلسة",
+      "category": "homes",
+      "sectorId": "majlis",
+      "visible": true,
+      "order": 22,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "stats": [
+    {
+      "id": "clients",
+      "target": 150,
+      "prefix": "+",
+      "label": "عميل نفخر بثقته",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "projects",
+      "target": 200,
+      "prefix": "+",
+      "label": "مشروع تم إنجازه",
+      "visible": true,
+      "order": 1
+    }
+  ],
+  "contact": {
+    "phoneDisplay": "775007300",
+    "phoneTel": "+967775007300",
+    "whatsappDisplay": "735400000",
+    "whatsappNumber": "967735400000",
+    "whatsappMessageAr": "مرحباً بكم في زوايا للهندسة وتصميم وتنفيذ الديكور. أرغب في الاستفسار عن خدماتكم وتقديم تفاصيل مشروعي. أرجو التواصل معي.",
+    "email": "zawaya40@gmail.com",
+    "addressAr": "صنعاء، شارع الخمسين، جوار فندق شهران، باتجاه الجامعة اللبنانية، جوار الفخامة متعهد حفلات.",
+    "googleMapsUrl": "https://maps.app.goo.gl/y2mB7ScWaF3ms5tE6",
+    "instagramUrl": "https://www.instagram.com/zawaya_interior_?igsh=dGVnOWV1ZXpvcDJv",
+    "facebookUrl": "https://www.facebook.com/zawayayem?mibextid=ZbWKwL",
+    "workingHoursAr": "متاح 24 ساعة يومياً، طوال أيام الأسبوع",
+    "showWorkingHours": false
+  },
+  "settings": {
+    "siteNameAr": "زوايا",
+    "siteNameEn": "ZAWAYA",
+    "logoPrimarySrc": "/assets/aistudio/_______________126529da.png",
+    "logoSecondarySrc": "/assets/logo/zawaya-gold.webp",
+    "faviconSrc": "/assets/logo/zawaya-gold-favicon.png",
+    "seoTitle": "ZAWAYA | زوايا لتصميم وتنفيذ الديكور — اليمن",
+    "seoDescription": "مؤسسة زوايا لتصميم وتنفيذ الديكور في صنعاء، اليمن. تصميم معماري، تصميم داخلي وخارجي، تصميم محلات تجارية، تنفيذ ديكورات وتشطيبات واستشارات هندسية متكاملة.",
+    "headerNavLinks": [
+      {
+        "id": "hero",
+        "label": "الرئيسية",
+        "href": "#hero",
+        "visible": true
+      },
+      {
+        "id": "reviews",
+        "label": "آراء العملاء",
+        "href": "#reviews",
+        "visible": true
+      },
+      {
+        "id": "about",
+        "label": "من نحن",
+        "href": "#about",
+        "visible": true
+      },
+      {
+        "id": "contact",
+        "label": "اتصل بنا",
+        "href": "#contact",
+        "visible": true
+      }
+    ]
+  }
+}

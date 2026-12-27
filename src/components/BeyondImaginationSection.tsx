@@ -4,23 +4,16 @@ import {
   computeParallaxOffset,
   shouldLockHorizontalDrag,
 } from '../utils/parallax';
+import { useSiteContent } from '../context/SiteContentContext';
 import { Reveal } from './Reveal';
 
 const FLOATING_VILLA_IMAGE_SRC = '/assets/aistudio/1798335719200_1da9392b.jpg';
 
-/**
- * Section 5: Cinematic "زوايا إبداع يتجدد" (Journey Beyond Imagination).
- * 3-Layer floating architectural villa composition adhering strictly to ZAWAYA's
- * White/Gold (Light) and Obsidian/Gold (Dark) luxury identity:
- *   Layer 0 (z-0): Clean cinematic canvas with soft warm golden central aura
- *   Layer 1 (z-10): Floating architectural villa blended seamlessly via mix-blend-mode: lighten
- *                   + soft radial edge mask + slowFloat (5s, -18px) + GPU scroll parallax
- *   Layer 2 (z-20): Delicate atmospheric mist bank melting seamlessly into #stats without obscuring the villa base
- */
 const REST_TRANSFORM = 'perspective(1100px) translate3d(0px, 0px, 0px) rotateY(0deg)';
 const SPRING_TRANSITION = 'transform 700ms cubic-bezier(0.22, 1.32, 0.36, 1)';
 
 export function BeyondImaginationSection() {
+  const { cms } = useSiteContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const villaDragRef = useRef<HTMLDivElement | null>(null);
   const villaParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -227,11 +220,10 @@ export function BeyondImaginationSection() {
             id="beyond-heading"
             className="text-3xl sm:text-5xl lg:text-[56px] font-bold text-[#111111] dark:text-white leading-[1.2] tracking-tight"
           >
-            زوايا إبداع يتجدد
+            {cms.beyondSection.heading}
           </h2>
           <p className="mt-4 sm:mt-5 text-base sm:text-lg lg:text-[19px] text-[#4A4743] dark:text-[#D6D4D0] leading-[1.9] max-w-2xl mx-auto">
-            في زوايا، لا حدود للإبداع. نأخذك في رحلة استثنائية تتجاوز الواقع، حيث
-            تلتقي التقنية بالخيال لنصنع تجارب لم تكن تتصورها.
+            {cms.beyondSection.paragraph}
           </p>
         </Reveal>
       </div>
@@ -266,8 +258,8 @@ export function BeyondImaginationSection() {
               className="zawaya-slow-float will-change-transform flex items-center justify-center"
             >
               <img
-                src={FLOATING_VILLA_IMAGE_SRC}
-                alt="فيلا معمارية فاخرة طافية بلمسات ذهبية ومسبح — زوايا إبداع يتجدد"
+                src={cms.beyondSection.imageSrc || FLOATING_VILLA_IMAGE_SRC}
+                alt={cms.beyondSection.imageAlt || 'فيلا معمارية فاخرة طافية بلمسات ذهبية ومسبح — زوايا إبداع يتجدد'}
                 width={1728}
                 height={2304}
                 decoding="async"

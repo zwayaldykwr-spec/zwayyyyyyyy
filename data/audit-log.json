@@ -1,0 +1,186 @@
+[
+  {
+    "id": "audit-fbe77e8a-75e1-4ac7-ac35-4cdf91571678",
+    "timestamp": "2026-12-27T05:22:59.605Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل دخول ناجح إلى لوحة التحكم",
+    "canRestore": false
+  },
+  {
+    "id": "audit-ea85b31e-f8cd-4343-a284-1b7b05372d65",
+    "timestamp": "2026-12-27T05:20:20.527Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل دخول ناجح إلى لوحة التحكم",
+    "canRestore": false
+  },
+  {
+    "id": "audit-8180b744-2f6a-4c9a-807d-b8e8ee9d63b1",
+    "timestamp": "2026-12-27T05:17:20.290Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "account",
+    "summary": "تغيير كلمة مرور حساب الإدارة وإلغاء الجلسات الأخرى",
+    "canRestore": false
+  },
+  {
+    "id": "audit-b17c684b-e2f9-4635-abb4-7d6895802ba6",
+    "timestamp": "2026-12-27T05:17:19.702Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "account",
+    "summary": "تحديث البريد الإلكتروني لحساب الإدارة إلى zawaya40@gmail.com",
+    "canRestore": false
+  },
+  {
+    "id": "audit-5f5e3982-ca37-4640-ba0d-3f2e931f0999",
+    "timestamp": "2026-12-27T05:17:18.916Z",
+    "actorEmail": "temp-admin@zawaya.pro",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل دخول ناجح إلى لوحة التحكم",
+    "canRestore": false
+  },
+  {
+    "id": "audit-ca53579c-67be-4533-a1ef-dadedbb95f62",
+    "timestamp": "2026-12-27T05:17:18.548Z",
+    "actorEmail": "temp-admin@zawaya.pro",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل خروج من لوحة التحكم",
+    "canRestore": false
+  },
+  {
+    "id": "audit-5e5d3a87-dfee-4031-802b-44ad26a3dee5",
+    "timestamp": "2026-12-27T05:17:18.429Z",
+    "actorEmail": "temp-admin@zawaya.pro",
+    "action": "auth",
+    "entityType": "account",
+    "summary": "تغيير كلمة مرور حساب الإدارة وإلغاء الجلسات الأخرى",
+    "canRestore": false
+  },
+  {
+    "id": "audit-7ba3291a-8dfd-4355-8bfc-793ccd8298d3",
+    "timestamp": "2026-12-27T05:17:17.804Z",
+    "actorEmail": "temp-admin@zawaya.pro",
+    "action": "auth",
+    "entityType": "account",
+    "summary": "تحديث البريد الإلكتروني لحساب الإدارة إلى temp-admin@zawaya.pro",
+    "canRestore": false
+  },
+  {
+    "id": "audit-393ece58-ff6a-457c-9635-c15e966da266",
+    "timestamp": "2026-12-27T05:17:12.797Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "delete",
+    "entityType": "media",
+    "summary": "حذف صورة غير مستخدمة: /assets/uploads/general-74d4970e-1617-4253-ac85-5a13a30e829b.png",
+    "canRestore": false
+  },
+  {
+    "id": "audit-cec1785b-89cb-4908-8585-f58c24743628",
+    "timestamp": "2026-12-27T05:17:12.723Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "media",
+    "entityType": "media",
+    "entityId": "upload-d8c77912-0ab",
+    "summary": "رفع صورة جديدة: verify_test.png",
+    "canRestore": false
+  },
+  {
+    "id": "audit-64e794ff-a875-4093-ad1b-57e3c5e66676",
+    "timestamp": "2026-12-27T05:16:51.195Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "delete",
+    "entityType": "testimonials",
+    "summary": "حذف رأي العميل: م. طارق الاختباري",
+    "canRestore": true
+  },
+  {
+    "id": "audit-af3dba46-48ab-4261-b66a-a21ce44f385b",
+    "timestamp": "2026-12-27T05:16:33.292Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "create",
+    "entityType": "testimonials",
+    "summary": "إضافة رأي عميل جديد: م. طارق الاختباري",
+    "canRestore": true
+  },
+  {
+    "id": "audit-6f0cc421-bef7-4c33-882c-8d2f21af4500",
+    "timestamp": "2026-12-27T05:16:13.717Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "delete",
+    "entityType": "review",
+    "entityId": "admin-c033081a-d8e1-492c-a0db-1ced6aa32ec8",
+    "summary": "حذف تقييم عميل (admin-c033081a-d8e1-492c-a0db-1ced6aa32ec8)",
+    "canRestore": true
+  },
+  {
+    "id": "audit-a861d075-ac2e-4681-8d43-d462eaad21a9",
+    "timestamp": "2026-12-27T05:15:55.939Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "create",
+    "entityType": "review",
+    "entityId": "admin-c033081a-d8e1-492c-a0db-1ced6aa32ec8",
+    "summary": "إضافة تقييم عميل جديد: عميل اختبار تلقائي",
+    "canRestore": true
+  },
+  {
+    "id": "audit-9571a028-8f0d-4b8d-9723-6cc5a567ac98",
+    "timestamp": "2026-12-27T05:15:34.327Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "delete",
+    "entityType": "partners",
+    "summary": "حذف شريك نجاح: شريك اختبار زوايا",
+    "canRestore": true
+  },
+  {
+    "id": "audit-35ffa635-b1a2-4603-8b35-60d9fdde17cf",
+    "timestamp": "2026-12-27T05:15:16.046Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "create",
+    "entityType": "partners",
+    "summary": "إضافة شريك نجاح: شريك اختبار زوايا",
+    "canRestore": true
+  },
+  {
+    "id": "audit-bdffd2ed-c754-433f-81d3-7357d3abe52a",
+    "timestamp": "2026-12-27T05:14:54.412Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "restore",
+    "entityType": "snapshot",
+    "entityId": "audit-33304b16-05b2-41c0-950a-12d5490ff5e3",
+    "summary": "استعادة الحالة السابقة قبل: تحديث ترتيب وإعدادات أقسام الصفحة الرئيسية",
+    "canRestore": false
+  },
+  {
+    "id": "audit-33304b16-05b2-41c0-950a-12d5490ff5e3",
+    "timestamp": "2026-12-27T05:14:32.346Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "update",
+    "entityType": "pages",
+    "summary": "تحديث ترتيب وإعدادات أقسام الصفحة الرئيسية",
+    "canRestore": true
+  },
+  {
+    "id": "audit-2a97f6ab-5f03-4ad2-822c-527e46f2ee17",
+    "timestamp": "2026-12-27T05:14:30.284Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل دخول ناجح إلى لوحة التحكم",
+    "canRestore": false
+  },
+  {
+    "id": "audit-acedf0cb-b84d-4867-b03d-8953475aac10",
+    "timestamp": "2026-12-27T05:12:32.621Z",
+    "actorEmail": "zawaya40@gmail.com",
+    "action": "auth",
+    "entityType": "session",
+    "summary": "تسجيل دخول ناجح إلى لوحة التحكم",
+    "canRestore": false
+  }
+]

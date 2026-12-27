@@ -352,11 +352,9 @@ async function submitReviewToLocalApi(
 }
 
 /**
- * Loads reviews from Supabase directly first (works on Netlify & Node).
- * When the remote database responds cleanly, it is authoritative so any review
- * deleted or unapproved in Supabase immediately disappears instead of being
- * resurrected from browser localStorage cache (only genuinely offline-unsynced
- * local drafts are preserved alongside remote rows).
+ * Loads moderated reviews from `/api/reviews` first (which merges Supabase `public.reviews`
+ * with admin approvals, edits, deletions, and ordering), falling back to direct Supabase
+ * REST on pure static hosts (e.g., Netlify) where `/api/reviews` is not mounted.
  */
 export async function loadPersistedReviews(
   localBackup: ReadonlyArray<ReviewRecord>,
@@ -368,14 +366,23 @@ export async function loadPersistedReviews(
     item.id.startsWith('offline-')
   );
 
-  const direct = await fetchReviewsFromSupabase(options);
-  if (direct.ok) {
-    return mergeAndDeduplicateReviews(direct.reviews, unsyncedOfflineOnly);
+  // If caller explicitly passed a custom Supabase baseUrl (e.g. unit tests), query Supabase directly first
+  if (options.baseUrl !== undefined) {
+    const direct = await fetchReviewsFromSupabase(options);
+    if (direct.ok) {
+      return mergeAndDeduplicateReviews(direct.reviews, unsyncedOfflineOnly);
+    }
   }
 
   const localApi = await fetchReviewsFromLocalApi(fetchImpl, timeoutMs);
   if (localApi.ok) {
-    return mergeAndDeduplicateReviews(localApi.reviews, unsyncedOfflineOnly);
+    // Respect exact admin ordering returned by server API
+    return [...localApi.reviews, ...unsyncedOfflineOnly];
+  }
+
+  const direct = await fetchReviewsFromSupabase(options);
+  if (direct.ok) {
+    return mergeAndDeduplicateReviews(direct.reviews, unsyncedOfflineOnly);
   }
 
   return mergeAndDeduplicateReviews(localBackup);

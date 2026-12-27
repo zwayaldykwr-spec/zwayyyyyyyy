@@ -1,12 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUpLeft, Expand, X } from 'lucide-react';
 import type { PortfolioProject } from '../data/projects';
-import {
-  getLocalProjectsForSector,
-  loadProjectsForSector,
-  type SectorDefinition,
-} from '../utils/sectorProjects';
-import { buildWhatsAppUrl } from '../utils/consultation';
+import type { SectorDefinition } from '../utils/sectorProjects';
+import { useSiteContent } from '../context/SiteContentContext';
 import {
   DEFAULT_MICRO_SCROLL_PEEK_CONFIG,
   computeMicroScrollPeekOffset,
@@ -26,32 +22,29 @@ export function SectorGalleryModal({
   onClose,
   onOpenProjectLightbox,
 }: SectorGalleryModalProps) {
-  const [projects, setProjects] = useState<PortfolioProject[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const { cms, getWhatsAppUrl } = useSiteContent();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!sector) return;
-    let active = true;
-
-    // Immediate zero-latency verified projects first, then check Supabase if configured
-    setProjects(getLocalProjectsForSector(sector.id));
-    setIsLoading(true);
-
-    loadProjectsForSector(sector.id)
-      .then((result) => {
-        if (active) {
-          setProjects(result.projects);
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [sector]);
+  const projects = useMemo<PortfolioProject[]>(() => {
+    if (!sector) return [];
+    return cms.projects
+      .filter((p) => p.visible && p.sectorIds.includes(sector.id) && p.images.length > 0)
+      .sort((a, b) => a.order - b.order)
+      .map((p) => ({
+        id: p.id,
+        title: { ar: p.title, en: p.titleEn || p.title },
+        primaryCategory: p.primaryCategory,
+        categories: [p.primaryCategory],
+        description: { ar: p.description, en: p.descriptionEn || p.description },
+        images: p.images.map((img) => ({
+          src: img.src,
+          alt: { ar: img.alt || p.title, en: img.alt || p.title },
+          ...(img.caption ? { caption: { ar: img.caption, en: img.caption } } : {}),
+        })),
+        services: p.services.map((s) => ({ ar: s, en: s })),
+        featured: p.featured,
+      }));
+  }, [cms.projects, sector]);
 
   useEffect(() => {
     if (!sector) return;
@@ -171,7 +164,7 @@ export function SectorGalleryModal({
 
   if (!sector) return null;
 
-  const sectorWhatsappUrl = buildWhatsAppUrl(
+  const sectorWhatsappUrl = getWhatsAppUrl(
     `مرحباً زوايا، أرغب في الاستفسار عن تصميم وتنفيذ مشروع ضمن قطاع: ${sector.title}`
   );
 
@@ -219,7 +212,7 @@ export function SectorGalleryModal({
           data-testid="sector-modal-scroll-area"
           className="relative z-10 flex-1 overflow-y-auto p-5 sm:p-7"
         >
-          {projects.length === 0 && !isLoading ? (
+          {projects.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-sm text-[#57534E] dark:text-[#C8C6C2]">
                 لا توجد مشاريع مضافة حالياً لهذا القطاع. تواصل معنا لعرض نماذج حصرية لمشروعك.
@@ -229,6 +222,7 @@ export function SectorGalleryModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {projects.map((project) => {
                 const cover = project.images[0];
+                const isUploaded = cover.src.startsWith('/assets/uploads/');
                 return (
                   <article
                     key={project.id}
@@ -240,13 +234,23 @@ export function SectorGalleryModal({
                       aria-label={`استعراض صور مشروع ${project.title.ar}`}
                       className="relative w-full aspect-[16/10] overflow-hidden bg-[#141417] text-start cursor-pointer"
                     >
-                      <OptimizedPicture
-                        src={cover.src}
-                        alt={cover.alt.ar}
-                        sizes="(max-width: 768px) 92vw, 44vw"
-                        loading="eager"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {isUploaded ? (
+                        <img
+                          src={cover.src}
+                          alt={cover.alt.ar}
+                          loading="eager"
+                          decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <OptimizedPicture
+                          src={cover.src}
+                          alt={cover.alt.ar}
+                          sizes="(max-width: 768px) 92vw, 44vw"
+                          loading="eager"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
                       <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/65 backdrop-blur-sm text-white text-xs font-medium">
                         <Expand className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>تكبير العرض</span>

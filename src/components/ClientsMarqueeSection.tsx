@@ -1,4 +1,5 @@
-import { CLIENTS_MARQUEE } from '../utils/sectorProjects';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getLucideIconByName } from './DynamicLucideIcon';
 import { BrandPatternLayer } from './BrandPatternLayer';
 
 const CLIENTS_HERO_BACKDROP_SRC = '/assets/brand/zawaya-pattern-gold.png';
@@ -8,6 +9,13 @@ const CLIENTS_HERO_BACKDROP_SRC = '/assets/brand/zawaya-pattern-gold.png';
  * transparent geometric ZAWAYA hero backdrop (blended seamlessly in Light & Dark modes).
  */
 export function ClientsMarqueeSection() {
+  const { cms } = useSiteContent();
+  const visiblePartners = cms.partners
+    .filter((p) => p.visible)
+    .sort((a, b) => a.order - b.order);
+
+  if (visiblePartners.length === 0) return null;
+
   return (
     <section
       id="clients"
@@ -51,7 +59,7 @@ export function ClientsMarqueeSection() {
           id="clients-heading"
           className="text-xl sm:text-3xl font-bold text-[#111111] dark:text-white"
         >
-          شركاء النجاح
+          {cms.clientsSection.heading}
         </h2>
       </div>
 
@@ -77,44 +85,73 @@ export function ClientsMarqueeSection() {
               aria-hidden={groupIndex === 1}
               className="flex items-stretch gap-4 sm:gap-5 px-2 sm:px-2.5 shrink-0"
             >
-              {CLIENTS_MARQUEE.map((client) => (
-                <div
-                  key={`${groupIndex}-${client.id}`}
-                  dir="rtl"
-                  className="shrink-0 min-w-[210px] sm:min-w-[240px] rounded-2xl bg-white/88 dark:bg-[#16161A]/85 backdrop-blur-md border border-[#C5A059]/26 dark:border-[#D4AF37]/22 px-5 py-4 flex items-center gap-3.5 shadow-[0_6px_22px_-16px_rgba(17,17,17,0.12)] dark:shadow-none"
-                >
-                  <span
-                    aria-hidden={!client.logoSrc}
-                    className="w-8 h-8 rounded-lg bg-[#C5A059]/12 dark:bg-[#D4AF37]/14 border border-[#C5A059]/30 dark:border-[#D4AF37]/30 flex items-center justify-center shrink-0 overflow-hidden"
-                  >
-                    {client.logoSrc ? (
-                      <img
-                        src={client.logoSrc}
-                        alt={client.logoAlt || client.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-contain p-1"
-                      />
-                    ) : (
-                      <svg viewBox="0 0 20 20" fill="none" className="w-4 h-4">
-                        <path
-                          d="M10 2L18 10L10 18L2 10L10 2Z"
-                          stroke="#C5A059"
-                          strokeWidth="1.5"
+              {visiblePartners.map((client) => {
+                const CustomIcon = getLucideIconByName(client.iconName);
+                const cardClass =
+                  'shrink-0 min-w-[210px] sm:min-w-[240px] rounded-2xl bg-white/88 dark:bg-[#16161A]/85 backdrop-blur-md border border-[#C5A059]/26 dark:border-[#D4AF37]/22 px-5 py-4 flex items-center gap-3.5 shadow-[0_6px_22px_-16px_rgba(17,17,17,0.12)] dark:shadow-none';
+
+                const inner = (
+                  <>
+                    <span
+                      aria-hidden={!client.logoSrc}
+                      className="w-8 h-8 rounded-lg bg-[#C5A059]/12 dark:bg-[#D4AF37]/14 border border-[#C5A059]/30 dark:border-[#D4AF37]/30 flex items-center justify-center shrink-0 overflow-hidden"
+                    >
+                      {client.logoSrc ? (
+                        <img
+                          src={client.logoSrc}
+                          alt={client.logoAlt || client.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-contain p-1"
                         />
-                      </svg>
-                    )}
-                  </span>
-                  <div className="text-start min-w-0">
-                    <p className="text-sm sm:text-[15px] font-semibold text-[#111111] dark:text-white whitespace-nowrap">
-                      {client.name}
-                    </p>
-                    <p className="text-[11px] text-[#78716C] dark:text-white/60 whitespace-nowrap">
-                      {client.sector}
-                    </p>
+                      ) : CustomIcon ? (
+                        <CustomIcon
+                          className="w-4 h-4 text-[#C5A059] dark:text-[#D4AF37]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <svg viewBox="0 0 20 20" fill="none" className="w-4 h-4">
+                          <path
+                            d="M10 2L18 10L10 18L2 10L10 2Z"
+                            stroke="#C5A059"
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    <div className="text-start min-w-0">
+                      <p className="text-sm sm:text-[15px] font-semibold text-[#111111] dark:text-white whitespace-nowrap">
+                        {client.name}
+                      </p>
+                      <p className="text-[11px] text-[#78716C] dark:text-white/60 whitespace-nowrap">
+                        {client.sector}
+                      </p>
+                    </div>
+                  </>
+                );
+
+                return client.url ? (
+                  <a
+                    key={`${groupIndex}-${client.id}`}
+                    href={client.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="rtl"
+                    className={`${cardClass} hover:border-[#C5A059] dark:hover:border-[#D4AF37]/60 transition-colors`}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <div
+                    key={`${groupIndex}-${client.id}`}
+                    dir="rtl"
+                    className={cardClass}
+                  >
+                    {inner}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ))}
         </div>

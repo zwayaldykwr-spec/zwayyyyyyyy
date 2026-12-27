@@ -1,49 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Compass, KeyRound, Layers, type LucideIcon } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
+import { DynamicLucideIcon } from './DynamicLucideIcon';
 import { BrandPatternMark } from './BrandPatternLayer';
-
-interface JourneyPhase {
-  id: string;
-  stepNumber: string;
-  title: string;
-  description: string;
-  Icon: LucideIcon;
-}
-
-const JOURNEY_PHASES: readonly JourneyPhase[] = [
-  {
-    id: 'consultation-concept',
-    stepNumber: '01',
-    title: 'المعاينة والفكرة',
-    description:
-      'دراسة المساحة وفهم ذوقك واحتياجات المشروع لوضع تصور معماري أولي متكامل.',
-    Icon: Compass,
-  },
-  {
-    id: 'design-3d-vr',
-    stepNumber: '02',
-    title: 'التصميم 3D والواقع الافتراضي',
-    description:
-      'تحويل الفكرة إلى مجسم ثلاثي الأبعاد وجولة افتراضية تعيش تفاصيلها قبل التنفيذ.',
-    Icon: Box,
-  },
-  {
-    id: 'materials-approval',
-    stepNumber: '03',
-    title: 'اعتماد الخامات',
-    description:
-      'انتقاء الرخام والأخشاب والإضاءة والتشطيبات بدقة عالية تضمن الفخامة والاستدامة.',
-    Icon: Layers,
-  },
-  {
-    id: 'execution-handover',
-    stepNumber: '04',
-    title: 'التنفيذ وتسليم المفتاح',
-    description:
-      'إشراف هندسي متكامل في الموقع حتى استلام مساحتك جاهزة تماماً كما تخيلتها.',
-    Icon: KeyRound,
-  },
-] as const;
 
 /**
  * Isolated Section: "رحلة العميل في زوايا" (Client Journey Architectural Timeline).
@@ -52,6 +11,8 @@ const JOURNEY_PHASES: readonly JourneyPhase[] = [
  * Mobile/Tablet (<lg): Smooth vertical timeline along the right edge with diamond nodes.
  */
 export function ClientJourneySection() {
+  const { cms } = useSiteContent();
+  const journey = cms.journeySection;
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredStep, setHoveredStep] = useState<string | null>(null);
@@ -108,7 +69,7 @@ export function ClientJourneySection() {
                 className="h-px w-8 sm:w-12 bg-gradient-to-l from-[#C5A059] dark:from-[#D4AF37] to-transparent"
               />
               <span className="text-xs sm:text-[13px] font-semibold tracking-[0.06em] text-[#9A7835] dark:text-[#E7CA78] whitespace-nowrap">
-                منهجية العمل
+                {journey.eyebrow}
               </span>
               <span
                 aria-hidden="true"
@@ -120,12 +81,12 @@ export function ClientJourneySection() {
               id="zawaya-journey-heading"
               className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
             >
-              رحلة العميل في{' '}
-              <span className="text-[#C5A059] dark:text-[#D4AF37]">زوايا</span>
+              {journey.headingPrefix}{' '}
+              <span className="text-[#C5A059] dark:text-[#D4AF37]">{journey.headingHighlight}</span>
             </h2>
 
             <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
-              أربع خطوات هندسية واضحة تحوّل فكرتك إلى واقع ملموس بأعلى معايير الدقة.
+              {journey.subtitle}
             </p>
           </div>
         </header>
@@ -151,8 +112,7 @@ export function ClientJourneySection() {
           </div>
 
           <ol className="zawaya-journey-grid grid grid-cols-4 gap-6 items-stretch">
-            {JOURNEY_PHASES.map((phase, idx) => {
-              const Icon = phase.Icon;
+            {journey.steps.map((phase, idx) => {
               const isHovered = hoveredStep === phase.id;
               const staggerMs = idx * 120;
 
@@ -253,7 +213,12 @@ export function ClientJourneySection() {
                               : 'border-[#C5A059]/28 dark:border-[#D4AF37]/25 bg-[#FAFAFA] dark:bg-[#0F0F12] text-[#9A7835] dark:text-[#D4AF37]'
                           }`}
                         >
-                          <Icon className="w-5 h-5" strokeWidth={1.6} />
+                          <DynamicLucideIcon
+                            name={phase.iconName}
+                            fallback={Compass}
+                            className="w-5 h-5"
+                            strokeWidth={1.6}
+                          />
                         </div>
                       </div>
 
@@ -292,8 +257,7 @@ export function ClientJourneySection() {
           </div>
 
           <ol className="space-y-4 sm:space-y-5">
-            {JOURNEY_PHASES.map((phase, idx) => {
-              const Icon = phase.Icon;
+            {journey.steps.map((phase, idx) => {
               const isHovered = hoveredStep === phase.id;
               const staggerMs = idx * 110;
 
@@ -364,7 +328,12 @@ export function ClientJourneySection() {
                         aria-hidden="true"
                         className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-[#C5A059]/28 dark:border-[#D4AF37]/25 bg-[#FAFAFA] dark:bg-[#0F0F12] flex items-center justify-center text-[#9A7835] dark:text-[#D4AF37] shrink-0"
                       >
-                        <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.6} />
+                        <DynamicLucideIcon
+                          name={phase.iconName}
+                          fallback={Compass}
+                          className="w-[18px] h-[18px] sm:w-5 sm:h-5"
+                          strokeWidth={1.6}
+                        />
                       </div>
                     </div>
 

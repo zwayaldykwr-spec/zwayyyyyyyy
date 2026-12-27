@@ -29,6 +29,7 @@ import {
   loadPersistedReviews,
   persistNewReview,
 } from '../utils/reviewsClient';
+import { useSiteContent } from '../context/SiteContentContext';
 import { Reveal } from './Reveal';
 
 interface ReviewsSectionProps {
@@ -82,6 +83,7 @@ const REVIEW_COOLDOWN_MS = 10_000;
  * with automatic fallback and client `localStorage` backup.
  */
 export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
+  const { cms, reviewsVersion } = useSiteContent();
   const [reviews, setReviews] = useState<ReviewRecord[]>(() =>
     readStoredReviewsBackup()
   );
@@ -122,7 +124,7 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
 
   useEffect(() => {
     void loadReviews();
-  }, [loadReviews]);
+  }, [loadReviews, reviewsVersion]);
 
   useEffect(() => {
     if (!focusFormSignal) return;
@@ -226,10 +228,10 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
                 id="reviews-heading"
                 className="text-2xl sm:text-4xl lg:text-[42px] font-bold text-[#111111] dark:text-white leading-[1.28]"
               >
-                آراء وتقييمات عملائنا
+                {cms.reviewsSection.heading}
               </h2>
               <p className="mt-3.5 text-sm sm:text-base text-[#57534E] dark:text-[#C8C6C2] leading-relaxed">
-                ثقة عملائنا هي المعيار الحقيقي لجودة التصميم ودقة التنفيذ في زوايا.
+                {cms.reviewsSection.subtitle}
               </p>
             </div>
           </div>
@@ -327,10 +329,10 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
             >
               <div className="mb-6">
                 <h3 className="text-xl sm:text-2xl font-bold text-[#111111] dark:text-white">
-                  أضف تقييمك الآن
+                  {cms.reviewsSection.formHeading}
                 </h3>
                 <p className="mt-1.5 text-sm text-[#57534E] dark:text-[#C8C6C2]">
-                  شاركنا تجربتك مع فريق زوايا خلال ثوانٍ.
+                  {cms.reviewsSection.formSubtitle}
                 </p>
               </div>
 
@@ -575,12 +577,22 @@ export function ReviewsSection({ focusFormSignal = 0 }: ReviewsSectionProps) {
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        aria-hidden="true"
-                        className="w-10 h-10 rounded-full bg-[#C5A059]/15 dark:bg-[#D4AF37]/15 border border-[#C5A059]/35 dark:border-[#D4AF37]/30 flex items-center justify-center text-sm font-bold text-[#9A7835] dark:text-[#F3E5AB] shrink-0"
-                      >
-                        {getClientInitials(review.client_name)}
-                      </div>
+                      {review.avatarSrc ? (
+                        <img
+                          src={review.avatarSrc}
+                          alt={review.client_name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-10 h-10 rounded-full object-cover border border-[#C5A059]/35 dark:border-[#D4AF37]/30 shrink-0"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="w-10 h-10 rounded-full bg-[#C5A059]/15 dark:bg-[#D4AF37]/15 border border-[#C5A059]/35 dark:border-[#D4AF37]/30 flex items-center justify-center text-sm font-bold text-[#9A7835] dark:text-[#F3E5AB] shrink-0"
+                        >
+                          {getClientInitials(review.client_name)}
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <h3 className="text-[15px] font-bold text-[#111111] dark:text-white truncate">
                           {review.client_name}

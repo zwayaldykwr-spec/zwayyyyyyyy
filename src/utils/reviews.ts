@@ -17,6 +17,7 @@ export interface ReviewRecord {
   project_type: string;
   rating: number;
   comment: string;
+  avatarSrc?: string;
   is_approved: boolean;
   created_at: string;
 }
@@ -140,6 +141,9 @@ export function normalizeReviewRecord(raw: unknown): ReviewRecord | null {
     project_type: projectType,
     rating: clampedRating,
     comment,
+    ...(typeof obj.avatarSrc === 'string' && obj.avatarSrc.trim()
+      ? { avatarSrc: obj.avatarSrc.trim() }
+      : {}),
     is_approved: true,
     created_at: createdAt,
   };

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Box } from 'lucide-react';
-import type { VideoAsset } from '../data/siteConfig';
+import { ArrowUpLeft, Box } from 'lucide-react';
+import { SITE_CONFIG, type VideoAsset } from '../data/siteConfig';
 import { MAIN_SERVICES } from '../utils/sectorProjects';
+import { useSiteContent } from '../context/SiteContentContext';
 import { WaterfallVideo } from './WaterfallVideo';
 import { Reveal } from './Reveal';
 
@@ -173,7 +174,14 @@ function LightweightServiceVideo({
  * Strictly preserves the sequential Video Waterfall (priorities 1..5),
  * rounded-2xl media frames, high-contrast typography, and zero mobile empty space.
  */
+const BUILTIN_SERVICES_BY_ID = new Map(MAIN_SERVICES.map((s) => [s.id, s]));
+
 export function ServicesShowcaseSection() {
+  const { cms } = useSiteContent();
+  const visibleServices = cms.services
+    .filter((s) => s.visible)
+    .sort((a, b) => a.order - b.order);
+
   return (
     <section
       id="services"
@@ -182,16 +190,29 @@ export function ServicesShowcaseSection() {
     >
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:gap-8 lg:gap-10">
-          {MAIN_SERVICES.map((service, index) => {
+          {visibleServices.map((service, index) => {
             const isReversed = index % 2 === 1;
+            const builtin = BUILTIN_SERVICES_BY_ID.get(service.id);
             const isInteriorExteriorCard = service.id === 'interior-exterior';
             const isVirtualToursCard = service.id === 'virtual-tours-3d';
+            const fallbackVideoAsset: VideoAsset =
+              builtin?.videoAsset || SITE_CONFIG.videos.interiorExterior;
+            const videoAsset: VideoAsset =
+              service.videoSrc && service.videoSrc !== fallbackVideoAsset.src
+                ? {
+                    ...fallbackVideoAsset,
+                    src: service.videoSrc,
+                    poster: service.posterSrc || fallbackVideoAsset.poster,
+                  }
+                : fallbackVideoAsset;
+            const displayIndex =
+              service.indexLabel || String(index + 1).padStart(2, '0');
 
             return (
               <Reveal key={service.id} delayMs={Math.min(index * 50, 200)}>
                 <article className="group rounded-[22px] bg-white dark:bg-[#16161A] border border-[#C5A059]/24 dark:border-[#D4AF37]/20 shadow-[0_14px_40px_-24px_rgba(17,17,17,0.12)] dark:shadow-none overflow-hidden transition-colors duration-300">
                   <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                    {/* Media Column: rounded-2xl visual video frame */}
+                    {/* Media Column: rounded-2xl visual video or image frame */}
                     <div
                       className={`lg:col-span-7 p-3 sm:p-4 lg:p-5 ${
                         isReversed ? 'lg:order-2' : 'lg:order-1'
@@ -199,40 +220,32 @@ export function ServicesShowcaseSection() {
                     >
                       <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[370px] rounded-2xl overflow-hidden bg-[#141417]">
                         {service.imageSrc ? (
-                          <picture className="block w-full h-full">
-                            {service.imageWebpSrc && (
-                              <source
-                                srcSet={service.imageWebpSrc}
-                                type="image/webp"
-                              />
-                            )}
-                            <img
-                              src={service.imageSrc}
-                              alt={service.imageAlt || service.title}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                            />
-                          </picture>
+                          <img
+                            src={service.imageSrc}
+                            alt={service.title}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
                         ) : isInteriorExteriorCard ? (
                           <LightweightServiceVideo
                             videoId="service-interior-exterior"
-                            asset={service.videoAsset}
+                            asset={videoAsset}
                             fadeInOnReady
                             className="transition-transform duration-700 group-hover:scale-[1.03]"
                           />
                         ) : isVirtualToursCard ? (
                           <LightweightServiceVideo
                             videoId="service-virtual-tours-3d"
-                            asset={service.videoAsset}
+                            asset={videoAsset}
                             className="transition-transform duration-700 group-hover:scale-[1.03]"
                           />
                         ) : (
                           <WaterfallVideo
                             id={`service-${service.id}`}
-                            priority={service.videoPriority}
-                            asset={service.videoAsset}
+                            priority={builtin?.videoPriority ?? index + 1}
+                            asset={videoAsset}
                             lang="ar"
                             bgClassName="bg-[#141417]"
                             eagerPreload={
@@ -252,7 +265,7 @@ export function ServicesShowcaseSection() {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
                         />
-                        {isVirtualToursCard && (
+                        {isVirtualToursCard && !service.imageSrc && (
                           <div
                             data-testid="virtual-tour-badge"
                             className="pointer-events-none select-none absolute top-3 right-3 sm:top-4 sm:right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-[#D4AF37]/45 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.65)]"
@@ -280,7 +293,7 @@ export function ServicesShowcaseSection() {
                           aria-hidden="true"
                           className="zawaya-gold-numeral text-3xl sm:text-4xl font-semibold leading-none select-none"
                         >
-                          {service.indexLabel}
+                          {displayIndex}
                         </span>
                         <span
                           aria-hidden="true"
@@ -295,6 +308,20 @@ export function ServicesShowcaseSection() {
                       <p className="text-sm sm:text-[15px] lg:text-base text-[#4A4743] dark:text-[#D4D2CE] leading-[1.85]">
                         {service.description}
                       </p>
+
+                      {service.detailsUrl && (
+                        <div className="mt-5">
+                          <a
+                            href={service.detailsUrl}
+                            target={service.detailsUrl.startsWith('#') ? undefined : '_blank'}
+                            rel={service.detailsUrl.startsWith('#') ? undefined : 'noopener noreferrer'}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9A7835] dark:text-[#D4AF37] hover:underline"
+                          >
+                            <span>تفاصيل الخدمة</span>
+                            <ArrowUpLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>

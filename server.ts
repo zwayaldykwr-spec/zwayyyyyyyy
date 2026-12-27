@@ -11,6 +11,10 @@ import {
   validateReviewInput,
   type ReviewRecord,
 } from './src/utils/reviews.ts';
+import { AdminAuthManager } from './server/auth.ts';
+import { CmsStore } from './server/cmsStore.ts';
+import { MediaLibraryManager } from './server/mediaUpload.ts';
+import { registerAdminAndCmsRoutes } from './server/adminRoutes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,7 +59,11 @@ function smartCompressionMiddleware(
   res: Response,
   next: NextFunction
 ) {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
+  if (
+    (req.method !== 'GET' && req.method !== 'HEAD') ||
+    req.path === '/api/cms/events' ||
+    req.path.startsWith('/api/admin/')
+  ) {
     next();
     return;
   }
@@ -180,12 +188,13 @@ function smartCompressionMiddleware(
 async function createServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(smartCompressionMiddleware);
 
   // Send HTTP Link preload hints on document requests for instant first paint
   app.use((req, res, next) => {
     const accept = String(req.headers.accept || '');
-    if (req.method === 'GET' && accept.includes('text/html')) {
+    if (req.method === 'GET' && accept.includes('text/html') && !req.path.startsWith('/admin')) {
       res.setHeader('Link', CRITICAL_PRELOAD_LINK_HEADER);
     }
     next();
@@ -203,8 +212,24 @@ async function createServer() {
     res.sendFile(swPath);
   });
 
-  // Serve public media assets with aggressive immutable browser caching & byte-range streaming
+  // Serve CMS uploaded media dynamically (never immutable so replacements reflect cleanly)
   const publicAssetsDir = path.resolve(__dirname, 'public/assets');
+  const uploadsDir = path.resolve(publicAssetsDir, 'uploads');
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  app.use(
+    '/assets/uploads',
+    express.static(uploadsDir, {
+      etag: true,
+      lastModified: true,
+      maxAge: '1h',
+      setHeaders(res) {
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
+    })
+  );
+
+  // Serve public media assets with aggressive immutable browser caching & byte-range streaming
   if (fs.existsSync(publicAssetsDir)) {
     app.use(
       '/assets',
@@ -397,27 +422,43 @@ async function createServer() {
     }
   }
 
-  app.get('/api/reviews', async (_req, res) => {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const dataDir = path.resolve(__dirname, 'data');
+  const adminAuth = new AdminAuthManager(dataDir);
+  const cmsStore = new CmsStore(dataDir, {
+    supabaseBaseUrl,
+    supabaseServiceKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  });
+  const mediaLibrary = new MediaLibraryManager(publicAssetsDir, dataDir);
+
+  async function getBaseReviews(): Promise<ReviewRecord[]> {
     const localBackup = readServerBackupReviews();
     const remote = await fetchSupabaseReviews();
-
     if (remote.ok) {
       const unsyncedLocalOnly = localBackup.filter((item) =>
         item.id.startsWith('local-')
       );
       const synced = mergeAndDeduplicateReviews(remote.reviews, unsyncedLocalOnly);
       writeServerBackupReviews(synced);
-      res.json({
-        reviews: synced,
-        source: 'supabase',
-      });
-      return;
+      return synced;
     }
+    return localBackup;
+  }
 
+  registerAdminAndCmsRoutes({
+    app,
+    auth: adminAuth,
+    store: cmsStore,
+    media: mediaLibrary,
+    getBaseReviews,
+  });
+
+  app.get('/api/reviews', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const base = await getBaseReviews();
+    const moderated = cmsStore.mergeReviewsForPublic(base);
     res.json({
-      reviews: localBackup,
-      source: 'backup',
+      reviews: moderated,
+      source: 'cms-synced',
     });
   });
 
@@ -456,11 +497,13 @@ async function createServer() {
     const existingBackup = readServerBackupReviews();
     const updatedBackup = mergeAndDeduplicateReviews([savedRecord], existingBackup);
     writeServerBackupReviews(updatedBackup);
+    cmsStore.broadcastUpdate('reviews', { updatedAt: new Date().toISOString() });
 
+    const moderated = cmsStore.mergeReviewsForPublic(updatedBackup);
     res.status(201).json({
       review: savedRecord,
       syncedToDb: Boolean(remoteCreated),
-      reviews: updatedBackup,
+      reviews: moderated,
     });
   });
 

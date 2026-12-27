@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zawaya-static-v6';
+const CACHE_NAME = 'zawaya-static-v7';
 
 const IMMUTABLE_MEDIA_RE =
   /^\/assets\/(optimized\/|logo\/|videos\/[^/]+\/poster(?:-[a-z0-9-]+)?\.(avif|webp|jpg)$|[^/]+\.(js|css)$)/i;
@@ -46,8 +46,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (/\.(mp4|webm)$/i.test(url.pathname)) return;
 
-  // Cache-First for immutable optimized images, video posters, logo, hashed JS/CSS, and Google Fonts
+  // Never cache Admin Dashboard, API endpoints, SSE streams, or newly uploaded CMS media
   const isSameOrigin = url.origin === self.location.origin;
+  if (
+    isSameOrigin &&
+    (url.pathname.startsWith('/api/') ||
+      url.pathname.startsWith('/admin') ||
+      url.pathname.startsWith('/assets/uploads/'))
+  ) {
+    return;
+  }
+
+  // Cache-First for immutable optimized images, video posters, logo, hashed JS/CSS, and Google Fonts
   const isCacheFirstAsset =
     (isSameOrigin && IMMUTABLE_MEDIA_RE.test(url.pathname)) ||
     GOOGLE_FONTS_HOST_RE.test(url.hostname);
