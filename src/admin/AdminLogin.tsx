@@ -15,10 +15,11 @@ import { adminApi, AdminApiError } from './api';
 
 interface AdminLoginProps {
   configured: boolean;
+  initialError?: string | null;
   onAuthenticated: (user: AdminUserProfile) => void;
 }
 
-export function AdminLogin({ configured, onAuthenticated }: AdminLoginProps) {
+export function AdminLogin({ configured, initialError = null, onAuthenticated }: AdminLoginProps) {
   const [mode, setMode] = useState<'login' | 'setup' | 'recovery'>(
     configured ? 'login' : 'setup'
   );
@@ -34,7 +35,7 @@ export function AdminLogin({ configured, onAuthenticated }: AdminLoginProps) {
   const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [notice, setNotice] = useState<string | null>(null);
 
   const handleLoginOrSetup = async (e: FormEvent) => {
@@ -81,7 +82,9 @@ export function AdminLogin({ configured, onAuthenticated }: AdminLoginProps) {
       if (recoveryStep === 'request') {
         const res = await adminApi.requestRecovery(email.trim());
         setNotice(res.message);
-        setRecoveryStep('confirm');
+        if (adminApi.getMode() === 'server') {
+          setRecoveryStep('confirm');
+        }
       } else {
         const res = await adminApi.confirmRecovery(
           email.trim(),
@@ -167,7 +170,9 @@ export function AdminLogin({ configured, onAuthenticated }: AdminLoginProps) {
               {mode === 'setup'
                 ? 'أنشئ بيانات حساب المدير العام لتأمين لوحة التحكم.'
                 : mode === 'recovery'
-                  ? 'أدخل البريد الإلكتروني لحساب الإدارة لإنشاء رمز تحقق مؤقت.'
+                  ? adminApi.getMode() === 'supabase'
+                    ? 'أدخل البريد الإلكتروني لحساب الإدارة لإرسال رابط إعادة تعيين كلمة المرور.'
+                    : 'أدخل البريد الإلكتروني لحساب الإدارة لإنشاء رمز تحقق مؤقت.'
                   : 'إدارة محتوى موقع زوايا لتصميم وتنفيذ الديكور'}
             </p>
           </div>
@@ -272,7 +277,9 @@ export function AdminLogin({ configured, onAuthenticated }: AdminLoginProps) {
                   {submitting
                     ? 'جاري التنفيذ...'
                     : recoveryStep === 'request'
-                      ? 'توليد رمز استعادة آمن'
+                      ? adminApi.getMode() === 'supabase'
+                        ? 'إرسال رابط إعادة التعيين إلى البريد'
+                        : 'توليد رمز استعادة آمن'
                       : 'تعيين كلمة المرور الجديدة'}
                 </button>
 

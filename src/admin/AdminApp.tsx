@@ -28,6 +28,7 @@ import { AccountSecurityView } from './views/AccountSecurityView';
 export function AdminApp() {
   const [authLoading, setAuthLoading] = useState(true);
   const [configured, setConfigured] = useState(true);
+  const [authBackendError, setAuthBackendError] = useState<string | null>(null);
   const [user, setUser] = useState<AdminUserProfile | null>(null);
 
   const [activeSection, setActiveSection] = useState<AdminSectionId>('overview');
@@ -94,12 +95,19 @@ export function AdminApp() {
       .getAuthStatus()
       .then((status) => {
         if (!active) return;
-        setConfigured(status.configured);
+        setAuthBackendError(null);
+        setConfigured(Boolean(status.configured));
         setUser(status.authenticated ? status.user : null);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return;
+        setConfigured(true);
         setUser(null);
+        setAuthBackendError(
+          err instanceof AdminApiError
+            ? err.message
+            : 'تعذر الاتصال بخادم لوحة التحكم. تأكد من تشغيل الخادم الخلفي.'
+        );
       })
       .finally(() => {
         if (active) setAuthLoading(false);
@@ -207,7 +215,9 @@ export function AdminApp() {
       <>
         <AdminLogin
           configured={configured}
+          initialError={authBackendError}
           onAuthenticated={(profile) => {
+            setAuthBackendError(null);
             setConfigured(true);
             setUser(profile);
           }}

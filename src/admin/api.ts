@@ -5,6 +5,7 @@ import type {
   CmsSiteData,
   MediaLibraryItem,
 } from '../types/cms';
+import { supabaseAdminApi, SupabaseAdminError } from './supabaseClient';
 
 export interface AuthStatusResponse {
   configured: boolean;
@@ -32,9 +33,15 @@ export interface DashboardSummaryResponse {
   updatedAt: string;
 }
 
-// Strict in-memory bearer token only (never written to localStorage or sessionStorage).
-// Primary auth uses HttpOnly SameSite cookies set by the server; in-memory token acts as fallback for embedded previews.
+export type AdminBackendMode = 'server' | 'supabase';
+
+// Strict in-memory bearer token only for optional Node.js server mode fallback.
 let memoryBearerToken: string | null = null;
+let resolvedMode: AdminBackendMode | null = null;
+
+export function getAdminBackendMode(): AdminBackendMode {
+  return resolvedMode ?? 'supabase';
+}
 
 export function setMemoryToken(token: string | null): void {
   memoryBearerToken = token;
@@ -53,7 +60,20 @@ export class AdminApiError extends Error {
   }
 }
 
-async function requestJson<T>(
+function wrapSupabaseError(err: unknown): never {
+  if (err instanceof SupabaseAdminError) {
+    throw new AdminApiError(err.message, err.status);
+  }
+  if (err instanceof AdminApiError) {
+    throw err;
+  }
+  throw new AdminApiError(
+    err instanceof Error ? err.message : 'تعذر تنفيذ الطلب. يرجى المحاولة مرة أخرى.',
+    500
+  );
+}
+
+async function requestServerJson<T>(
   url: string,
   options: {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -82,9 +102,8 @@ async function requestJson<T>(
   });
 
   const contentType = response.headers.get('content-type') || '';
-  const data = contentType.includes('application/json')
-    ? ((await response.json()) as Record<string, unknown>)
-    : {};
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? ((await response.json()) as Record<string, unknown>) : {};
 
   if (!response.ok) {
     const message =
@@ -94,6 +113,10 @@ async function requestJson<T>(
           ? 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.'
           : 'تعذر تنفيذ الطلب. يرجى المحاولة مرة أخرى.';
     throw new AdminApiError(message, response.status);
+  }
+
+  if (!isJson) {
+    throw new AdminApiError('NO_SERVER_BACKEND', 503);
   }
 
   return data as T;
@@ -114,13 +137,70 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
+function isForcedSupabaseMode(): boolean {
+  const viteEnv =
+    typeof import.meta !== 'undefined' &&
+    typeof (import.meta as { env?: Record<string, string | undefined> }).env === 'object'
+      ? (import.meta as { env?: Record<string, string | undefined> }).env
+      : undefined;
+  return viteEnv?.VITE_ADMIN_BACKEND?.toLowerCase() === 'supabase';
+}
+
+async function detectBackendMode(): Promise<AdminBackendMode> {
+  if (resolvedMode) return resolvedMode;
+  if (isForcedSupabaseMode()) {
+    resolvedMode = 'supabase';
+    return resolvedMode;
+  }
+
+  try {
+    const res = await fetch('/api/admin/auth/status', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      resolvedMode = 'server';
+      return resolvedMode;
+    }
+  } catch {
+    // Fall through to Supabase direct mode
+  }
+
+  resolvedMode = 'supabase';
+  return resolvedMode;
+}
+
 export const adminApi = {
-  getAuthStatus(): Promise<AuthStatusResponse> {
-    return requestJson<AuthStatusResponse>('/api/admin/auth/status');
+  getMode(): AdminBackendMode {
+    return getAdminBackendMode();
+  },
+
+  async getAuthStatus(): Promise<AuthStatusResponse & { mode: AdminBackendMode }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        const res = await supabaseAdminApi.getAuthStatus();
+        return { ...res, mode: 'supabase' };
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    const res = await requestServerJson<AuthStatusResponse>('/api/admin/auth/status');
+    return { ...res, mode: 'server' };
   },
 
   async setupAdmin(email: string, password: string): Promise<{ ok: boolean; user: AdminUserProfile }> {
-    const res = await requestJson<{ ok: boolean; token?: string; user: AdminUserProfile }>(
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      throw new AdminApiError(
+        'في وضع Netlify + Supabase يتم إنشاء حساب المدير مباشرةً من لوحة تحكم Supabase → Authentication → Users.',
+        400
+      );
+    }
+    const res = await requestServerJson<{ ok: boolean; token?: string; user: AdminUserProfile }>(
       '/api/admin/auth/setup',
       { method: 'POST', body: { email, password } }
     );
@@ -133,7 +213,15 @@ export const adminApi = {
     password: string,
     rememberMe: boolean
   ): Promise<{ ok: boolean; user: AdminUserProfile }> {
-    const res = await requestJson<{ ok: boolean; token?: string; user: AdminUserProfile }>(
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.login(email, password, rememberMe);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    const res = await requestServerJson<{ ok: boolean; token?: string; user: AdminUserProfile }>(
       '/api/admin/auth/login',
       { method: 'POST', body: { email, password, rememberMe } }
     );
@@ -142,70 +230,138 @@ export const adminApi = {
   },
 
   async logout(): Promise<void> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      await supabaseAdminApi.logout();
+      return;
+    }
     try {
-      await requestJson<{ ok: boolean }>('/api/admin/auth/logout', { method: 'POST' });
+      await requestServerJson<{ ok: boolean }>('/api/admin/auth/logout', { method: 'POST' });
     } finally {
       clearMemoryToken();
     }
   },
 
-  requestRecovery(email: string): Promise<{ ok: boolean; message: string }> {
-    return requestJson<{ ok: boolean; message: string }>('/api/admin/auth/recovery-request', {
+  async requestRecovery(email: string): Promise<{ ok: boolean; message: string }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.requestRecovery(email);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; message: string }>('/api/admin/auth/recovery-request', {
       method: 'POST',
       body: { email },
     });
   },
 
-  confirmRecovery(
+  async confirmRecovery(
     email: string,
     code: string,
     newPassword: string
   ): Promise<{ ok: boolean; message: string }> {
-    return requestJson<{ ok: boolean; message: string }>('/api/admin/auth/recovery-confirm', {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      throw new AdminApiError(
+        'افتح رابط إعادة تعيين كلمة المرور المُرسل إلى بريدك الإلكتروني لإكمال التغيير.',
+        400
+      );
+    }
+    return requestServerJson<{ ok: boolean; message: string }>('/api/admin/auth/recovery-confirm', {
       method: 'POST',
       body: { email, code, newPassword },
     });
   },
 
-  changeEmail(currentPassword: string, newEmail: string): Promise<{ ok: boolean; email: string }> {
-    return requestJson<{ ok: boolean; email: string }>('/api/admin/auth/change-email', {
+  async changeEmail(currentPassword: string, newEmail: string): Promise<{ ok: boolean; email: string }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.changeEmail(currentPassword, newEmail);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; email: string }>('/api/admin/auth/change-email', {
       method: 'POST',
       body: { currentPassword, newEmail },
     });
   },
 
-  changePassword(currentPassword: string, newPassword: string): Promise<{ ok: boolean }> {
-    return requestJson<{ ok: boolean }>('/api/admin/auth/change-password', {
+  async changePassword(currentPassword: string, newPassword: string): Promise<{ ok: boolean }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.changePassword(currentPassword, newPassword);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean }>('/api/admin/auth/change-password', {
       method: 'POST',
       body: { currentPassword, newPassword },
     });
   },
 
-  getDashboard(): Promise<DashboardSummaryResponse> {
-    return requestJson<DashboardSummaryResponse>('/api/admin/dashboard');
+  async getDashboard(): Promise<DashboardSummaryResponse> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.getDashboard();
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<DashboardSummaryResponse>('/api/admin/dashboard');
   },
 
-  getCms(): Promise<{ cms: CmsSiteData }> {
-    return requestJson<{ cms: CmsSiteData }>('/api/admin/cms');
+  async getCms(): Promise<{ cms: CmsSiteData }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.getCms();
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ cms: CmsSiteData }>('/api/admin/cms');
   },
 
-  saveCms(
+  async saveCms(
     patch: Partial<CmsSiteData>,
     summary: string,
     entityType: string,
     action: 'create' | 'update' | 'delete' = 'update'
   ): Promise<{ ok: boolean; cms: CmsSiteData }> {
-    return requestJson<{ ok: boolean; cms: CmsSiteData }>('/api/admin/cms', {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.saveCms(patch, summary, entityType, action);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; cms: CmsSiteData }>('/api/admin/cms', {
       method: 'PUT',
       body: { patch, summary, entityType, action },
     });
   },
 
-  getReviews(): Promise<{ reviews: CmsReviewItem[] }> {
-    return requestJson<{ reviews: CmsReviewItem[] }>('/api/admin/reviews');
+  async getReviews(): Promise<{ reviews: CmsReviewItem[] }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.getReviews();
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ reviews: CmsReviewItem[] }>('/api/admin/reviews');
   },
 
-  createReview(payload: {
+  async createReview(payload: {
     client_name: string;
     project_type: string;
     rating: number;
@@ -213,13 +369,21 @@ export const adminApi = {
     avatarSrc?: string;
     is_approved: boolean;
   }): Promise<{ ok: boolean; review: CmsReviewItem; reviews: CmsReviewItem[] }> {
-    return requestJson<{ ok: boolean; review: CmsReviewItem; reviews: CmsReviewItem[] }>(
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.createReview(payload);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; review: CmsReviewItem; reviews: CmsReviewItem[] }>(
       '/api/admin/reviews',
       { method: 'POST', body: payload }
     );
   },
 
-  updateReview(
+  async updateReview(
     id: string,
     payload: Partial<{
       client_name: string;
@@ -230,28 +394,60 @@ export const adminApi = {
       is_approved: boolean;
     }>
   ): Promise<{ ok: boolean; reviews: CmsReviewItem[] }> {
-    return requestJson<{ ok: boolean; reviews: CmsReviewItem[] }>(
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.updateReview(id, payload);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; reviews: CmsReviewItem[] }>(
       `/api/admin/reviews/${encodeURIComponent(id)}`,
       { method: 'PUT', body: payload }
     );
   },
 
-  deleteReview(id: string): Promise<{ ok: boolean; reviews: CmsReviewItem[] }> {
-    return requestJson<{ ok: boolean; reviews: CmsReviewItem[] }>(
+  async deleteReview(id: string): Promise<{ ok: boolean; reviews: CmsReviewItem[] }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.deleteReview(id);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; reviews: CmsReviewItem[] }>(
       `/api/admin/reviews/${encodeURIComponent(id)}`,
       { method: 'DELETE' }
     );
   },
 
-  reorderReviews(orderedIds: string[]): Promise<{ ok: boolean; reviews: CmsReviewItem[] }> {
-    return requestJson<{ ok: boolean; reviews: CmsReviewItem[] }>('/api/admin/reviews/reorder', {
+  async reorderReviews(orderedIds: string[]): Promise<{ ok: boolean; reviews: CmsReviewItem[] }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.reorderReviews(orderedIds);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; reviews: CmsReviewItem[] }>('/api/admin/reviews/reorder', {
       method: 'PUT',
       body: { orderedIds },
     });
   },
 
-  getMedia(): Promise<{ items: MediaLibraryItem[] }> {
-    return requestJson<{ items: MediaLibraryItem[] }>('/api/admin/media');
+  async getMedia(): Promise<{ items: MediaLibraryItem[] }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.getMedia();
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ items: MediaLibraryItem[] }>('/api/admin/media');
   },
 
   async uploadMediaFile(
@@ -259,8 +455,16 @@ export const adminApi = {
     section = 'general',
     replaceUrl?: string
   ): Promise<{ ok: boolean; item: MediaLibraryItem; cms?: CmsSiteData }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.uploadMediaFile(file, section, replaceUrl);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
     const dataUrl = await fileToDataUrl(file);
-    return requestJson<{ ok: boolean; item: MediaLibraryItem; cms?: CmsSiteData }>(
+    return requestServerJson<{ ok: boolean; item: MediaLibraryItem; cms?: CmsSiteData }>(
       '/api/admin/media/upload',
       {
         method: 'POST',
@@ -275,19 +479,43 @@ export const adminApi = {
     );
   },
 
-  deleteMedia(url: string): Promise<{ ok: boolean }> {
-    return requestJson<{ ok: boolean }>('/api/admin/media', {
+  async deleteMedia(url: string): Promise<{ ok: boolean }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.deleteMedia(url);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean }>('/api/admin/media', {
       method: 'DELETE',
       body: { url },
     });
   },
 
-  getAuditLogs(): Promise<{ logs: AuditLogEntry[] }> {
-    return requestJson<{ logs: AuditLogEntry[] }>('/api/admin/audit');
+  async getAuditLogs(): Promise<{ logs: AuditLogEntry[] }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.getAuditLogs();
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ logs: AuditLogEntry[] }>('/api/admin/audit');
   },
 
-  restoreAudit(id: string): Promise<{ ok: boolean; cms: CmsSiteData }> {
-    return requestJson<{ ok: boolean; cms: CmsSiteData }>(
+  async restoreAudit(id: string): Promise<{ ok: boolean; cms: CmsSiteData }> {
+    const mode = await detectBackendMode();
+    if (mode === 'supabase') {
+      try {
+        return await supabaseAdminApi.restoreAudit(id);
+      } catch (err) {
+        wrapSupabaseError(err);
+      }
+    }
+    return requestServerJson<{ ok: boolean; cms: CmsSiteData }>(
       `/api/admin/audit/${encodeURIComponent(id)}/restore`,
       { method: 'POST' }
     );

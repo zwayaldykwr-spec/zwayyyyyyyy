@@ -10,6 +10,7 @@ import {
 import { createDefaultCmsState } from '../data/defaultCmsState';
 import type { CmsSiteData } from '../types/cms';
 import { buildWhatsAppUrl } from '../utils/consultation';
+import { resolveSupabaseClientConfig } from '../utils/reviewsClient';
 
 interface SiteContentContextValue {
   cms: CmsSiteData;
@@ -44,24 +45,75 @@ export function notifyLiveCmsBroadcast(topic: 'cms' | 'reviews' = 'cms'): void {
   }
 }
 
+async function fetchCmsFromSupabaseDirect(): Promise<CmsSiteData | null> {
+  const viteEnv =
+    typeof import.meta !== 'undefined' &&
+    typeof (import.meta as { env?: Record<string, string | undefined> }).env === 'object'
+      ? (import.meta as { env?: Record<string, string | undefined> }).env
+      : undefined;
+  const { baseUrl, apiKey } = resolveSupabaseClientConfig(viteEnv);
+  if (!baseUrl || !apiKey) return null;
+
+  try {
+    const res = await fetch(
+      `${baseUrl}/rest/v1/cms_store?id=eq.main&select=payload,updated_at&limit=1`,
+      {
+        method: 'GET',
+        headers: {
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
+          Accept: 'application/json',
+        },
+        cache: 'no-store',
+      }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ payload?: CmsSiteData }>;
+    const payload = rows?.[0]?.payload;
+    if (payload && typeof payload === 'object' && Array.isArray(payload.sections)) {
+      return payload;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function SiteContentProvider({ children }: { children: ReactNode }) {
   const [cms, setCms] = useState<CmsSiteData>(DEFAULT_CMS);
   const [isLoaded, setIsLoaded] = useState(false);
   const [reviewsVersion, setReviewsVersion] = useState(0);
+  const [serverBackendActive, setServerBackendActive] = useState(false);
 
   const fetchLatestCms = useCallback(async () => {
     try {
-      const response = await fetch('/api/cms/public', {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-      if (!response.ok) return;
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) return;
-      const payload = (await response.json()) as { cms?: CmsSiteData };
-      if (payload.cms && typeof payload.cms === 'object') {
-        setCms(payload.cms);
+      // 1. Try local Node.js backend API first (returns JSON when running server.ts)
+      let loaded = false;
+      try {
+        const response = await fetch('/api/cms/public', {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (response.ok && contentType.includes('application/json')) {
+          const payload = (await response.json()) as { cms?: CmsSiteData };
+          if (payload.cms && typeof payload.cms === 'object') {
+            setCms(payload.cms);
+            setServerBackendActive(true);
+            loaded = true;
+          }
+        }
+      } catch {
+        // Fall through to Supabase direct read
+      }
+
+      // 2. Static hosts (Netlify): read directly from RLS-protected Supabase `public.cms_store`
+      if (!loaded) {
+        const supabaseCms = await fetchCmsFromSupabaseDirect();
+        if (supabaseCms) {
+          setCms(supabaseCms);
+        }
       }
     } catch {
       // Keep default state cleanly on static/offline hosts
@@ -74,13 +126,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     void fetchLatestCms();
   }, [fetchLatestCms]);
 
-  // Live updates via Server-Sent Events (/api/cms/events) + BroadcastChannel
+  // Live updates via Server-Sent Events (/api/cms/events) when Node.js server is active, plus BroadcastChannel + tab focus
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let eventSource: EventSource | null = null;
     let channel: BroadcastChannel | null = null;
 
-    if (typeof EventSource !== 'undefined') {
+    if (serverBackendActive && typeof EventSource !== 'undefined') {
       try {
         eventSource = new EventSource('/api/cms/events');
         eventSource.onmessage = (event) => {
@@ -94,6 +146,10 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
           } catch {
             // Ignore malformed SSE heartbeats
           }
+        };
+        eventSource.onerror = () => {
+          eventSource?.close();
+          eventSource = null;
         };
       } catch {
         // Ignore if SSE unavailable
@@ -116,11 +172,19 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       }
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchLatestCms();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       eventSource?.close();
       channel?.close();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [fetchLatestCms]);
+  }, [fetchLatestCms, serverBackendActive]);
 
   // Sync SEO title, description, and favicon dynamically on the public website
   useEffect(() => {
