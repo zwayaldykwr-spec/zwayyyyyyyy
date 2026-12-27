@@ -307,7 +307,7 @@ export function WaterfallVideo({
           src={posterSrc}
           alt={asset.alt[lang]}
           referrerPolicy="no-referrer"
-          loading={priority <= 1 ? 'eager' : 'lazy'}
+          loading={isHero ? 'eager' : 'lazy'}
           decoding={isHero ? 'sync' : 'async'}
           fetchPriority={isHero ? 'high' : undefined}
           onError={() => {

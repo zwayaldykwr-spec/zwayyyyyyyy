@@ -67,7 +67,7 @@ export function Footer({ onNavigateSection }: FooterProps) {
               aria-label="العودة إلى أعلى الصفحة — زوايا"
               className="inline-flex items-center mb-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] rounded-sm"
             >
-              <ZawayaLogo size="lg" showWordmark={false} />
+              <ZawayaLogo size="lg" showWordmark={false} priority="low" />
             </a>
 
             <p className="text-sm sm:text-[15px] text-white/88 leading-[1.85] max-w-md mb-6">

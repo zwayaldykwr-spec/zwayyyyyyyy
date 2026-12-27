@@ -1,5 +1,4 @@
 import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { SITE_CONFIG } from './data/siteConfig';
 import type { PortfolioProject } from './data/projects';
 import { TRANSLATIONS } from './data/translations';
 import { isSaveDataEnabled } from './utils/media';
@@ -16,27 +15,67 @@ import { VideoWaterfallProvider } from './context/VideoWaterfallContext';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ServicesShowcaseSection } from './components/ServicesShowcaseSection';
-import { SectorsSection } from './components/SectorsSection';
-import { ClientJourneySection } from './components/ClientJourneySection';
-import { ReviewsSection } from './components/ReviewsSection';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import { BeyondImaginationSection } from './components/BeyondImaginationSection';
-import { StatsSection } from './components/StatsSection';
-import { ClientsMarqueeSection } from './components/ClientsMarqueeSection';
-import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ReviewPromptBanner } from './components/ReviewPromptBanner';
-import { SectorGalleryModal } from './components/SectorGalleryModal';
 
+const loadSectorsSection = () =>
+  import('./components/SectorsSection').then((m) => ({
+    default: m.SectorsSection,
+  }));
+const loadClientJourneySection = () =>
+  import('./components/ClientJourneySection').then((m) => ({
+    default: m.ClientJourneySection,
+  }));
+const loadReviewsSection = () =>
+  import('./components/ReviewsSection').then((m) => ({
+    default: m.ReviewsSection,
+  }));
+const loadTestimonialsSection = () =>
+  import('./components/TestimonialsSection').then((m) => ({
+    default: m.TestimonialsSection,
+  }));
+const loadBeyondImaginationSection = () =>
+  import('./components/BeyondImaginationSection').then((m) => ({
+    default: m.BeyondImaginationSection,
+  }));
+const loadStatsSection = () =>
+  import('./components/StatsSection').then((m) => ({
+    default: m.StatsSection,
+  }));
+const loadClientsMarqueeSection = () =>
+  import('./components/ClientsMarqueeSection').then((m) => ({
+    default: m.ClientsMarqueeSection,
+  }));
+const loadFooter = () =>
+  import('./components/Footer').then((m) => ({
+    default: m.Footer,
+  }));
+const loadSectorGalleryModal = () =>
+  import('./components/SectorGalleryModal').then((m) => ({
+    default: m.SectorGalleryModal,
+  }));
 const loadPortfolioLightbox = () =>
   import('./components/PortfolioLightbox').then((m) => ({
     default: m.PortfolioLightbox,
   }));
 
+const SectorsSection = lazy(loadSectorsSection);
+const ClientJourneySection = lazy(loadClientJourneySection);
+const ReviewsSection = lazy(loadReviewsSection);
+const TestimonialsSection = lazy(loadTestimonialsSection);
+const BeyondImaginationSection = lazy(loadBeyondImaginationSection);
+const StatsSection = lazy(loadStatsSection);
+const ClientsMarqueeSection = lazy(loadClientsMarqueeSection);
+const Footer = lazy(loadFooter);
+const SectorGalleryModal = lazy(loadSectorGalleryModal);
 const PortfolioLightbox = lazy(loadPortfolioLightbox);
 const AdminApp = lazy(() =>
   import('./admin/AdminApp').then((m) => ({ default: m.AdminApp }))
 );
+
+function SectionPlaceholder({ className }: { className: string }) {
+  return <div aria-hidden="true" className={`w-full ${className}`} />;
+}
 
 function isAdminPath(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, '') || '/';
@@ -65,29 +104,24 @@ function PublicSite() {
     }
   }, [cms.settings.seoTitle]);
 
-  // Pre-warm lazy lightbox & lightweight AVIF video posters during browser idle time
+  // Pre-warm lazy below-the-fold chunks during browser idle time for instant scrolling
   useEffect(() => {
     const warm = () => {
-      void loadPortfolioLightbox();
-
       const nav = navigator as Navigator & {
         connection?: { saveData?: boolean };
       };
       if (isSaveDataEnabled(nav.connection)) return;
 
-      const posterUrls = [
-        SITE_CONFIG.videos.aboutMain.posterAvif,
-        SITE_CONFIG.videos.architecture.posterAvif,
-        SITE_CONFIG.videos.interior.posterAvif,
-        SITE_CONFIG.videos.commercial.posterAvif,
-        SITE_CONFIG.videos.execution.posterAvif,
-      ].filter((u): u is string => Boolean(u));
-
-      for (const url of posterUrls) {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-      }
+      void loadSectorsSection();
+      void loadClientJourneySection();
+      void loadReviewsSection();
+      void loadTestimonialsSection();
+      void loadBeyondImaginationSection();
+      void loadStatsSection();
+      void loadClientsMarqueeSection();
+      void loadFooter();
+      void loadSectorGalleryModal();
+      void loadPortfolioLightbox();
     };
 
     const win = window as Window & {
@@ -147,19 +181,47 @@ function PublicSite() {
       case 'services':
         return <ServicesShowcaseSection key="services" />;
       case 'sectors':
-        return <SectorsSection key="sectors" onSelectSector={setActiveSector} />;
+        return (
+          <Suspense key="sectors" fallback={<SectionPlaceholder className="min-h-[420px]" />}>
+            <SectorsSection onSelectSector={setActiveSector} />
+          </Suspense>
+        );
       case 'journey':
-        return <ClientJourneySection key="journey" />;
+        return (
+          <Suspense key="journey" fallback={<SectionPlaceholder className="min-h-[420px]" />}>
+            <ClientJourneySection />
+          </Suspense>
+        );
       case 'reviews':
-        return <ReviewsSection key="reviews" focusFormSignal={reviewFocusSignal} />;
+        return (
+          <Suspense key="reviews" fallback={<SectionPlaceholder className="min-h-[420px]" />}>
+            <ReviewsSection focusFormSignal={reviewFocusSignal} />
+          </Suspense>
+        );
       case 'testimonials':
-        return <TestimonialsSection key="testimonials" />;
+        return (
+          <Suspense key="testimonials" fallback={<SectionPlaceholder className="min-h-[260px]" />}>
+            <TestimonialsSection />
+          </Suspense>
+        );
       case 'beyond':
-        return <BeyondImaginationSection key="beyond" />;
+        return (
+          <Suspense key="beyond" fallback={<SectionPlaceholder className="min-h-[520px]" />}>
+            <BeyondImaginationSection />
+          </Suspense>
+        );
       case 'stats':
-        return <StatsSection key="stats" />;
+        return (
+          <Suspense key="stats" fallback={<SectionPlaceholder className="min-h-[240px]" />}>
+            <StatsSection />
+          </Suspense>
+        );
       case 'clients':
-        return <ClientsMarqueeSection key="clients" />;
+        return (
+          <Suspense key="clients" fallback={<SectionPlaceholder className="min-h-[220px]" />}>
+            <ClientsMarqueeSection />
+          </Suspense>
+        );
       default:
         return null;
     }
@@ -180,7 +242,9 @@ function PublicSite() {
         </main>
 
         {/* 7B. Clean Footer (Sana'a, Yemen Branch + Golden Logo) */}
-        <Footer onNavigateSection={handleNavigateSection} />
+        <Suspense fallback={<SectionPlaceholder className="min-h-[340px]" />}>
+          <Footer onNavigateSection={handleNavigateSection} />
+        </Suspense>
 
         {/* Smart Floating Welcome Banner (1.5s delay, opposite WhatsApp FAB) */}
         <ReviewPromptBanner onRateNow={handleRateNow} />
@@ -189,11 +253,15 @@ function PublicSite() {
         <FloatingWhatsApp />
 
         {/* Interactive Sector Gallery Modal */}
-        <SectorGalleryModal
-          sector={activeSector}
-          onClose={() => setActiveSector(null)}
-          onOpenProjectLightbox={(project) => setLightboxProject(project)}
-        />
+        {activeSector && (
+          <Suspense fallback={null}>
+            <SectorGalleryModal
+              sector={activeSector}
+              onClose={() => setActiveSector(null)}
+              onOpenProjectLightbox={(project) => setLightboxProject(project)}
+            />
+          </Suspense>
+        )}
 
         {/* High-Res Project Image Lightbox */}
         {lightboxProject && (

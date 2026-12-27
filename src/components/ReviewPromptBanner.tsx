@@ -158,6 +158,8 @@ export function ReviewPromptBanner({ onRateNow }: ReviewPromptBannerProps) {
           src="/assets/logo/zawaya-gold-favicon.png"
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-contain shrink-0 ring-1 ring-[#D4AF37]/35 bg-[#0B0B0D] p-0.5"
         />
 

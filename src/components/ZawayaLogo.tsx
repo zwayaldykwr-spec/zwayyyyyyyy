@@ -8,6 +8,8 @@ interface ZawayaLogoProps {
   size?: 'sm' | 'md' | 'lg';
   /** Crops the bottom ZAWAYA subtext to display the diamond mark crisp beside the wordmark */
   hideSubtext?: boolean;
+  /** 'high' for above-the-fold Navbar logo, 'low' for below-the-fold Footer logo */
+  priority?: 'high' | 'low';
 }
 
 export function ZawayaLogo({
@@ -15,6 +17,7 @@ export function ZawayaLogo({
   showWordmark = true,
   size = 'md',
   hideSubtext = false,
+  priority = 'high',
 }: ZawayaLogoProps) {
   const { cms } = useSiteContent();
   const primaryLogo = cms.settings.logoPrimarySrc || SITE_CONFIG.brand.logoPath;
@@ -42,6 +45,8 @@ export function ZawayaLogo({
       ? 'text-white'
       : 'text-[#111111] dark:text-white';
 
+  const isHighPriority = priority === 'high';
+
   return (
     <span className="inline-flex items-center gap-2.5 sm:gap-3 select-none whitespace-nowrap shrink-0">
       {hideSubtext ? (
@@ -55,8 +60,9 @@ export function ZawayaLogo({
             <img
               src={primaryLogo}
               alt={`شعار ${nameAr} — ${nameEn}`}
+              loading={isHighPriority ? 'eager' : 'lazy'}
               decoding="async"
-              fetchPriority="high"
+              fetchPriority={isHighPriority ? 'high' : 'low'}
               referrerPolicy="no-referrer"
               className="w-full h-full max-w-none object-contain object-top"
             />
@@ -70,8 +76,9 @@ export function ZawayaLogo({
           <img
             src={primaryLogo}
             alt={`شعار ${nameAr} — ${nameEn}`}
+            loading={isHighPriority ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority="high"
+            fetchPriority={isHighPriority ? 'high' : 'low'}
             referrerPolicy="no-referrer"
             className={`${fullHeightClass} w-auto object-contain shrink-0`}
           />

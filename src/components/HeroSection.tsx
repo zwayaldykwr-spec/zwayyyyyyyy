@@ -61,6 +61,7 @@ export function HeroSection({ onScrollToServices }: HeroSectionProps) {
           <img
             src={cms.hero.backgroundImage}
             alt={cms.hero.eyebrow}
+            loading="eager"
             decoding="async"
             fetchPriority="high"
             className="w-full h-full object-cover"

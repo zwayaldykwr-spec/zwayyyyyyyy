@@ -263,7 +263,7 @@ export function BeyondImaginationSection() {
                 width={1728}
                 height={2304}
                 decoding="async"
-                loading="eager"
+                loading="lazy"
                 draggable={false}
                 className="w-[min(92vw,370px)] sm:w-[460px] lg:w-[540px] xl:w-[580px] h-auto object-contain"
                 style={{

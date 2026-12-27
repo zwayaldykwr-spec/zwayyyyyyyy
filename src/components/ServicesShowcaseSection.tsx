@@ -104,7 +104,7 @@ function SmartServiceCardVideo({
           videoRef.current.pause();
         }
       },
-      { rootMargin: '400px', threshold: 0.01 }
+      { rootMargin: '350px', threshold: 0.01 }
     );
 
     observer.observe(node);
@@ -161,7 +161,7 @@ function SmartServiceCardVideo({
     <div
       ref={containerRef}
       data-video-id={videoId}
-      data-video-preload="auto"
+      data-video-preload="metadata"
       data-video-loaded={shouldLoad ? 'true' : 'false'}
       data-video-ready={isCanPlay ? 'true' : 'false'}
       className="relative w-full h-full overflow-hidden bg-gradient-to-br from-[#1C1A17] via-[#141417] to-[#0D0D10] select-none"
@@ -189,7 +189,7 @@ function SmartServiceCardVideo({
         loop
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         controls={false}
         disablePictureInPicture
         disableRemotePlayback
