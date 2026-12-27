@@ -3,30 +3,41 @@ import { ArrowUpLeft, Box } from 'lucide-react';
 import { SITE_CONFIG, type VideoAsset } from '../data/siteConfig';
 import { MAIN_SERVICES } from '../utils/sectorProjects';
 import { useSiteContent } from '../context/SiteContentContext';
-import { WaterfallVideo } from './WaterfallVideo';
 import { Reveal } from './Reveal';
 
 /**
- * Isolated lightweight metadata video renderer for Service Cards 01 and 02:
- * Keeps preload="metadata" so initial page load stays instant without downloading
- * full-quality MP4 files upfront, plays smoothly via HTTP 206 byte ranges when
- * scrolled into view, and pauses off-screen to preserve device memory.
+ * Smart progressive video renderer strictly for Service Cards containing videos:
+ * - Zero video bytes downloaded on initial page load; sources attach only once
+ *   the card enters IntersectionObserver with rootMargin: "400px".
+ * - Auto-plays when within proximity/viewport and pauses off-screen to spare
+ *   browser CPU, memory, and bandwidth.
+ * - Renders a smooth dark gradient + existing poster underneath while fading
+ *   <video> from opacity-0 to opacity-100 on onCanPlay to prevent black frames.
  */
-function LightweightServiceVideo({
+function SmartServiceCardVideo({
   videoId,
   asset,
-  fadeInOnReady = false,
   className = '',
 }: {
   videoId: string;
   asset: VideoAsset;
-  fadeInOnReady?: boolean;
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isInViewportRef = useRef(false);
-  const [isReady, setIsReady] = useState(!fadeInOnReady);
+  const hasLoadedRef = useRef(false);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [isCanPlay, setIsCanPlay] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [posterSrc, setPosterSrc] = useState(asset.poster);
+
+  useEffect(() => {
+    setPosterSrc(asset.poster);
+    setHasError(false);
+    setIsCanPlay(false);
+    hasLoadedRef.current = false;
+  }, [asset.poster, asset.src, asset.srcWebm]);
 
   const attachVideoRef = useCallback((node: HTMLVideoElement | null) => {
     videoRef.current = node;
@@ -41,8 +52,8 @@ function LightweightServiceVideo({
     node.setAttribute('x5-playsinline', '');
     node.setAttribute('disablepictureinpicture', '');
     node.setAttribute('disableremoteplayback', '');
-    if (node.readyState >= 2) {
-      setIsReady(true);
+    if (node.readyState >= 3) {
+      setIsCanPlay(true);
     }
   }, []);
 
@@ -50,6 +61,7 @@ function LightweightServiceVideo({
     const el = videoRef.current;
     if (
       !el ||
+      hasError ||
       !isInViewportRef.current ||
       (typeof document !== 'undefined' && document.visibilityState === 'hidden')
     ) {
@@ -65,13 +77,13 @@ function LightweightServiceVideo({
         // Silently ignored if browser policy defers autoplay
       });
     }
-  }, []);
+  }, [hasError]);
 
   useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       isInViewportRef.current = true;
-      safePlay();
+      setShouldLoad(true);
       return;
     }
 
@@ -86,12 +98,13 @@ function LightweightServiceVideo({
         if (!entry) return;
         isInViewportRef.current = entry.isIntersecting;
         if (entry.isIntersecting) {
+          setShouldLoad(true);
           safePlay();
         } else if (videoRef.current && !videoRef.current.paused) {
           videoRef.current.pause();
         }
       },
-      { rootMargin: '250px 0px', threshold: 0.01 }
+      { rootMargin: '400px', threshold: 0.01 }
     );
 
     observer.observe(node);
@@ -113,66 +126,95 @@ function LightweightServiceVideo({
     };
   }, [safePlay]);
 
-  const handleReady = useCallback(() => {
-    setIsReady(true);
+  useEffect(() => {
+    if (!shouldLoad || hasError) return;
+    const el = videoRef.current;
+    if (!el) return;
+    if (!hasLoadedRef.current) {
+      hasLoadedRef.current = true;
+      if (el.readyState === 0) {
+        el.load();
+      }
+    }
+    if (el.readyState >= 3) {
+      setIsCanPlay(true);
+    }
+    if (isInViewportRef.current) {
+      safePlay();
+    }
+  }, [shouldLoad, hasError, safePlay, asset.src, asset.srcWebm]);
+
+  const handleCanPlay = useCallback(() => {
+    setIsCanPlay(true);
     if (isInViewportRef.current) {
       safePlay();
     }
   }, [safePlay]);
 
+  const handlePosterError = useCallback(() => {
+    if (asset.fallbackImage && posterSrc !== asset.fallbackImage) {
+      setPosterSrc(asset.fallbackImage);
+    }
+  }, [asset.fallbackImage, posterSrc]);
+
   return (
     <div
       ref={containerRef}
       data-video-id={videoId}
-      data-video-preload="metadata"
-      className="relative w-full h-full overflow-hidden bg-[#141417] select-none"
+      data-video-preload="auto"
+      data-video-loaded={shouldLoad ? 'true' : 'false'}
+      data-video-ready={isCanPlay ? 'true' : 'false'}
+      className="relative w-full h-full overflow-hidden bg-gradient-to-br from-[#1C1A17] via-[#141417] to-[#0D0D10] select-none"
     >
-      {fadeInOnReady && (
-        <picture className="block w-full h-full">
-          {asset.posterWebp && (
-            <source srcSet={asset.posterWebp} type="image/webp" />
-          )}
-          <img
-            src={asset.poster}
-            alt={asset.alt.ar}
-            loading="eager"
-            decoding="async"
-            className={`w-full h-full object-cover ${className}`}
-          />
-        </picture>
-      )}
+      {/* Smooth dark gradient backdrop + crisp poster to eliminate black frames while loading */}
+      <picture className="block w-full h-full">
+        {asset.posterAvif && (
+          <source srcSet={asset.posterAvif} type="image/avif" />
+        )}
+        {asset.posterWebp && (
+          <source srcSet={asset.posterWebp} type="image/webp" />
+        )}
+        <img
+          src={posterSrc}
+          alt={asset.alt.ar}
+          loading="lazy"
+          decoding="async"
+          onError={handlePosterError}
+          className={`w-full h-full object-cover ${className}`}
+        />
+      </picture>
       <video
         ref={attachVideoRef}
-        src={asset.src}
-        poster={asset.posterWebp || asset.poster}
         autoPlay
         loop
         muted
         playsInline
-        preload="metadata"
+        preload="auto"
         controls={false}
         disablePictureInPicture
         disableRemotePlayback
         aria-label={asset.alt.ar}
-        onLoadedData={handleReady}
-        onCanPlay={handleReady}
-        onPlay={handleReady}
-        className={`${
-          fadeInOnReady
-            ? `absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${
-                isReady ? 'opacity-100' : 'opacity-0'
-              }`
-            : 'opacity-100'
-        } w-full h-full object-cover ${className}`}
-      />
+        onCanPlay={handleCanPlay}
+        onError={() => setHasError(true)}
+        className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-700 ease-out ${
+          isCanPlay && !hasError ? 'opacity-100' : 'opacity-0'
+        } ${className}`}
+      >
+        {shouldLoad && !hasError && asset.srcWebm && (
+          <source src={asset.srcWebm} type="video/webm" />
+        )}
+        {shouldLoad && !hasError && (
+          <source src={asset.src} type="video/mp4" />
+        )}
+      </video>
     </div>
   );
 }
 
 /**
  * Section 3: 5 Large Stacked Visual Cards — Main Services.
- * Strictly preserves the sequential Video Waterfall (priorities 1..5),
- * rounded-2xl media frames, high-contrast typography, and zero mobile empty space.
+ * Uses SmartServiceCardVideo for progressive viewport-proximity video loading,
+ * preserving rounded-2xl media frames, high-contrast typography, and zero mobile empty space.
  */
 const BUILTIN_SERVICES_BY_ID = new Map(MAIN_SERVICES.map((s) => [s.id, s]));
 
@@ -193,7 +235,6 @@ export function ServicesShowcaseSection() {
           {visibleServices.map((service, index) => {
             const isReversed = index % 2 === 1;
             const builtin = BUILTIN_SERVICES_BY_ID.get(service.id);
-            const isInteriorExteriorCard = service.id === 'interior-exterior';
             const isVirtualToursCard = service.id === 'virtual-tours-3d';
             const fallbackVideoAsset: VideoAsset =
               builtin?.videoAsset || SITE_CONFIG.videos.interiorExterior;
@@ -228,36 +269,10 @@ export function ServicesShowcaseSection() {
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                           />
-                        ) : isInteriorExteriorCard ? (
-                          <LightweightServiceVideo
-                            videoId="service-interior-exterior"
-                            asset={videoAsset}
-                            fadeInOnReady
-                            className="transition-transform duration-700 group-hover:scale-[1.03]"
-                          />
-                        ) : isVirtualToursCard ? (
-                          <LightweightServiceVideo
-                            videoId="service-virtual-tours-3d"
-                            asset={videoAsset}
-                            className="transition-transform duration-700 group-hover:scale-[1.03]"
-                          />
                         ) : (
-                          <WaterfallVideo
-                            id={`service-${service.id}`}
-                            priority={builtin?.videoPriority ?? index + 1}
+                          <SmartServiceCardVideo
+                            videoId={`service-${service.id}`}
                             asset={videoAsset}
-                            lang="ar"
-                            bgClassName="bg-[#141417]"
-                            eagerPreload={
-                              service.id === 'virtual-reality' ||
-                              service.id === 'home-coffee-corners' ||
-                              service.id === 'gaming-rooms'
-                            }
-                            fadeInOnCanPlay={
-                              service.id === 'virtual-reality' ||
-                              service.id === 'home-coffee-corners' ||
-                              service.id === 'gaming-rooms'
-                            }
                             className="transition-transform duration-700 group-hover:scale-[1.03]"
                           />
                         )}
