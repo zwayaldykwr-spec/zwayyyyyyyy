@@ -212,6 +212,21 @@ async function createServer() {
     res.sendFile(swPath);
   });
 
+  // Serve Google Search Console verification file directly before SPA fallback
+  const googleVerificationPath = path.resolve(
+    __dirname,
+    'public/google88ce757c5d47e46c.html'
+  );
+  app.get('/google88ce757c5d47e46c.html', (_req, res, next) => {
+    if (!fs.existsSync(googleVerificationPath)) {
+      next();
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(googleVerificationPath);
+  });
+
   // Serve CMS uploaded media dynamically (never immutable so replacements reflect cleanly)
   const publicAssetsDir = path.resolve(__dirname, 'public/assets');
   const uploadsDir = path.resolve(publicAssetsDir, 'uploads');
