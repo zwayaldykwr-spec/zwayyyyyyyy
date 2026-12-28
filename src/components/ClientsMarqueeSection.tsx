@@ -1,6 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext';
 import { getLucideIconByName } from './DynamicLucideIcon';
-import { BrandPatternLayer } from './BrandPatternLayer';
 
 const CLIENTS_HERO_BACKDROP_SRC = '/assets/brand/zawaya-pattern-gold.png';
 
@@ -28,8 +27,6 @@ export function ClientsMarqueeSection() {
         data-testid="clients-hero-backdrop"
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       >
-        {/* Repeating subtle brand pattern tile filling the full section width */}
-        <BrandPatternLayer opacityClassName="opacity-[0.12]" tileWidthPx={580} />
         {/* Soft radial gold sheen keeping focus centered & blending edges cleanly */}
         <div
           className="absolute inset-0"
