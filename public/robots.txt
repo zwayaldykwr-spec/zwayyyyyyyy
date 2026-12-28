@@ -1,4 +1,31 @@
+# ZAWAYA — Search Engine & AI Crawler Permissions
+
 User-agent: *
 Allow: /
+Disallow: /admin
 
-Sitemap: /sitemap.xml
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+
+Sitemap: https://zawaya.pro/sitemap.xml
