@@ -68,6 +68,11 @@ export function BrandPatternMark({
       ? 'w-[125%] min-w-[540px] sm:min-w-[920px] lg:min-w-[1240px] max-w-[1360px]'
       : 'w-[155%] min-w-[480px] sm:min-w-[760px] lg:min-w-[1020px] max-w-[1160px]';
 
+  const positionClass =
+    variant === 'stats'
+      ? 'top-1/2 -translate-y-1/2'
+      : 'bottom-full mb-1 sm:mb-2';
+
   const horizontalFade =
     'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)';
 
@@ -75,7 +80,7 @@ export function BrandPatternMark({
     <div
       aria-hidden="true"
       data-testid={testId}
-      className={`pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 flex items-center justify-center ${widthClass} ${className}`}
+      className={`pointer-events-none select-none absolute left-1/2 -translate-x-1/2 ${positionClass} z-0 flex items-center justify-center ${widthClass} ${className}`}
     >
       <div
         className="absolute inset-0"

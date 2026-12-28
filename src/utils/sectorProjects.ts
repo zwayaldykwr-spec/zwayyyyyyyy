@@ -112,9 +112,10 @@ export const SECTORS_LIST: SectorDefinition[] = [
     thumbnail: '/assets/aistudio/1797289141131_6dcdbbfe.jpg',
     thumbnailAlt: 'تصميم جناح فندقي وغرفة نوم فاخرة بدرجات دافئة',
     projectIds: [
-      'master-bedroom-suite',
-      'contemporary-formal-majlis',
-      'villa-courtyard-pergola',
+      'hotel-executive-room',
+      'hotel-boutique-suite',
+      'hotel-classic-suite',
+      'hotel-exterior-courtyard',
     ],
   },
   {
@@ -125,10 +126,10 @@ export const SECTORS_LIST: SectorDefinition[] = [
     thumbnail: '/assets/aistudio/1797288676761_232917b0.jpg',
     thumbnailAlt: 'تصميم مجلس استقبال وفيلا سكنية فاخرة من أعمال زوايا',
     projectIds: [
-      'contemporary-formal-majlis',
-      'villa-facade-entrance',
-      'villa-courtyard-pergola',
-      'master-bedroom-suite',
+      'residential-modern-villa-facade',
+      'residential-contemporary-villa-pool',
+      'residential-warm-living-room',
+      'residential-open-plan-living',
     ],
   },
   {

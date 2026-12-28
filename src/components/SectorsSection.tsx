@@ -24,7 +24,7 @@ export function SectorsSection({ onSelectSector }: SectorsSectionProps) {
     <section
       id="sectors"
       aria-labelledby="sectors-heading"
-      className="relative overflow-x-clip scroll-mt-20 sm:scroll-mt-24 zawaya-cv-section py-16 sm:py-22 lg:py-28 bg-gradient-to-b from-[#FAFAFA] via-white to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#101013] dark:to-[#0B0B0D] transition-colors duration-300"
+      className="relative overflow-x-clip scroll-mt-20 sm:scroll-mt-24 py-16 sm:py-22 lg:py-28 bg-gradient-to-b from-[#FAFAFA] via-white to-[#FAFAFA] dark:from-[#0B0B0D] dark:via-[#101013] dark:to-[#0B0B0D] transition-colors duration-300"
     >
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal>

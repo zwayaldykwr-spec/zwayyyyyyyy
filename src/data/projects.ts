@@ -637,4 +637,236 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     featured: false,
     layoutVariant: 'standard',
   },
+  {
+    id: 'hotel-executive-room',
+    title: {
+      ar: 'غرفة فندقية تنفيذية بتكسيات الخشب المضلع',
+      en: 'Executive Hotel Room with Fluted Wood Paneling',
+    },
+    primaryCategory: 'interior',
+    categories: ['interior'],
+    description: {
+      ar: 'غرفة فندقية عملية وأنيقة تجمع بين لوح الرأس الخشبي المضلع والألواح الجدارية الدافئة مع إضاءة قراءة جانبية وطاولة رخامية مدمجة.',
+      en: 'A practical, refined hotel room pairing fluted wood headboard paneling, warm upholstered wall panels, bedside reading lamps, and a compact marble side table.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/hotels/hotel-room-4.jpg',
+        alt: {
+          ar: 'غرفة فندقية حديثة بتكسيات الخشب المضلع وإضاءة جانبية دافئة',
+          en: 'Modern executive hotel room with fluted wood slats and warm bedside lighting',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم وتنفيذ الفنادق', en: 'Hotel Interior Design' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+      { ar: 'تجهيز الأثاث الفندقي', en: 'Hospitality Furniture' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'hotel-boutique-suite',
+    title: {
+      ar: 'غرفة فندقية عصرية بإضاءة مخفية وإطلالة حديقة',
+      en: 'Boutique Hotel Room with Cove Lighting & Garden View',
+    },
+    primaryCategory: 'interior',
+    categories: ['interior'],
+    description: {
+      ar: 'تصميم غرفة ضيافة فندقية هادئة بجدار خشبي دافئ وإضاءة مخفية ناعمة وواجهة زجاجية مطلة على فناء أخضر يمنح النزلاء رحابة وهدوءاً.',
+      en: 'Calm boutique hotel room featuring a warm wood accent wall, soft recessed lighting, and floor-to-ceiling glass looking out to a green courtyard garden.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/hotels/hotel-room-1.jpg',
+        alt: {
+          ar: 'غرفة فندقية بوتيك بجدار خشبي وإضاءة مخفية وإطلالة على حديقة خارجية',
+          en: 'Boutique hotel room with warm wood wall, recessed lighting, and garden view',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم الغرف الفندقية', en: 'Hotel Room Design' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+      { ar: 'تصميم الإضاءة المعمارية', en: 'Architectural Lighting' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'hotel-classic-suite',
+    title: {
+      ar: 'جناح فندقي كلاسيكي هادئ مع ركن جلوس',
+      en: 'Classic Upscale Hotel Suite with Seating Lounge',
+    },
+    primaryCategory: 'interior',
+    categories: ['interior'],
+    description: {
+      ar: 'جناح فندقي متوازن بطابع كلاسيكي معاصر يضم ركن جلوس مريح وأريكة منجدة مع ستائر متناسقة وإنارات جدارية دافئة تعزز راحة الإقامة.',
+      en: 'Balanced classic-contemporary hotel suite complete with a tailored lounge sofa, layered drapery, and warm wall sconces designed for extended guest comfort.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/hotels/hotel-room-2.jpg',
+        alt: {
+          ar: 'جناح فندقي كلاسيكي هادئ مع أريكة جلوس وستائر وإضاءات جدارية دافئة',
+          en: 'Classic hotel suite with tufted seating area, drapery, and warm sconces',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم الأجنحة الفندقية', en: 'Hotel Suite Design' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+      { ar: 'تنسيق الأثاث والستائر', en: 'FF&E Styling' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'hotel-exterior-courtyard',
+    title: {
+      ar: 'واجهة وفناء خارجي لفندق عصري',
+      en: 'Modern Hotel Facade & Courtyard Pool',
+    },
+    primaryCategory: 'exterior',
+    categories: ['exterior', 'commercial'],
+    description: {
+      ar: 'تصميم خارجي عملي لفندق حديث يجمع بين الواجهة الحجرية البيضاء المتناغمة وفناء الاستجمام المسائي حول المسبح بإضاءة معمارية مدروسة.',
+      en: 'Clean contemporary hotel exterior pairing light stone architecture with an illuminated evening courtyard pool and welcoming outdoor walkways.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/hotels/hotel-lobby-3.jpg',
+        alt: {
+          ar: 'واجهة فندق حديث من الحجر الأبيض مع فناء خارجي ومسبح مضاء مساءً',
+          en: 'Modern white stone hotel exterior and courtyard pool illuminated at dusk',
+        },
+      },
+    ],
+    services: [
+      { ar: 'التصاميم المعمارية', en: 'Architectural Design' },
+      { ar: 'تصميم الواجهات الفندقية', en: 'Hotel Facade Design' },
+      { ar: 'تنسيق المواقع', en: 'Hospitality Landscaping' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'residential-modern-villa-facade',
+    title: {
+      ar: 'واجهة فيلا سكنية عصرية بتكسيات خشبية',
+      en: 'Modern Residential Villa Facade with Warm Wood Cladding',
+    },
+    primaryCategory: 'exterior',
+    categories: ['exterior', 'homes'],
+    description: {
+      ar: 'واجهة فيلا سكنية حديثة بتصميم واقعي متوازن يدمج التكسيات الخشبية الدافئة مع النوافذ الواسعة وشرفة أمامية مضاءة بإضاءة خارجية ناعمة.',
+      en: 'Tasteful modern residential villa combining warm timber facade cladding, generous glazing, and a softly lit entry terrace suited to everyday family living.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/residential/villa-ext-1.jpg',
+        alt: {
+          ar: 'واجهة فيلا سكنية عصرية بتكسيات خشبية دافئة وشرفة مضاءة',
+          en: 'Modern residential villa exterior with warm wood cladding and illuminated terrace',
+        },
+      },
+    ],
+    services: [
+      { ar: 'التصاميم المعمارية', en: 'Architectural Design' },
+      { ar: 'تصميم الواجهات السكنية', en: 'Residential Facade Design' },
+      { ar: 'تنسيق الإضاءة الخارجية', en: 'Exterior Lighting' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'residential-contemporary-villa-pool',
+    title: {
+      ar: 'فيلا حديثة بواجهة حجرية وشرفات زجاجية',
+      en: 'Contemporary Stone Villa with Glass Railings & Pool',
+    },
+    primaryCategory: 'exterior',
+    categories: ['exterior', 'homes'],
+    description: {
+      ar: 'تصميم فيلا عائلية عملية بخطوط معمارية نظيفة، واجهة بيضاء وحجرية متدرجة مع شرفات زجاجية وحوض سباحة خارجي بسيط ومتناسق.',
+      en: 'Clean contemporary family villa featuring crisp white and stone volumes, glass balcony balustrades, and a restrained backyard swimming pool.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/residential/villa-ext-2.jpg',
+        alt: {
+          ar: 'فيلا حديثة بواجهة بيضاء وحجرية مع شرفات زجاجية ومسبح منزلي',
+          en: 'Contemporary white and stone villa exterior with glass railings and pool',
+        },
+      },
+    ],
+    services: [
+      { ar: 'التصميم الخارجي', en: 'Exterior Design' },
+      { ar: 'تنسيق المواقع والأحواش', en: 'Courtyard Landscaping' },
+      { ar: 'التصاميم المعمارية', en: 'Architectural Design' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'residential-warm-living-room',
+    title: {
+      ar: 'صالة معيشة منزلية دافئة بإضاءة طبيعية',
+      en: 'Warm Sunlit Villa Living Room',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'تصميم داخلي عملي ومريح لصالة معيشة عائلية يعتمد على الإضاءة الطبيعية الواسعة مع ألوان حيادية دافئة وتنسيق أثاث بسيط وأنيق.',
+      en: 'Comfortable, lived-in residential living room grounded by abundant daylight, neutral woven textiles, warm leather seating, and clean framing.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/residential/villa-living-1.jpg',
+        alt: {
+          ar: 'صالة معيشة منزلية دافئة بإضاءة طبيعية وأثاث عصري مريح',
+          en: 'Warm sunlit residential living room with neutral rug and comfortable sofa',
+        },
+      },
+    ],
+    services: [
+      { ar: 'التصميم الداخلي السكني', en: 'Residential Interior Design' },
+      { ar: 'تصميم الأثاث والفرش', en: 'Furniture & Styling' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
+  {
+    id: 'residential-open-plan-living',
+    title: {
+      ar: 'صالة ومطبخ مفتوح لفيلا سكنية حديثة',
+      en: 'Open-Plan Living & Kitchen Space for Modern Villa',
+    },
+    primaryCategory: 'homes',
+    categories: ['homes', 'interior'],
+    description: {
+      ar: 'مساحة معيشة منزلية مفتوحة تجمع بين الصالة العائلية والمطبخ العملي مع جدار خشبي دافئ وتوزيع مدروس للحركة يناسب البيوت والفلل العصرية.',
+      en: 'Practical open-plan residential space uniting the family lounge and modern kitchen against a warm timber accent wall with smooth everyday circulation.',
+    },
+    images: [
+      {
+        src: '/assets/sectors/residential/villa-living-2.jpg',
+        alt: {
+          ar: 'صالة معيشة ومطبخ مفتوح لفيلا سكنية حديثة بجدار خشبي دافئ',
+          en: 'Open-plan modern villa living room and kitchen with warm wood feature wall',
+        },
+      },
+    ],
+    services: [
+      { ar: 'تصميم الفلل والمنازل', en: 'Villa Interior Design' },
+      { ar: 'تصميم المطابخ المفتوحة', en: 'Open Kitchen Planning' },
+      { ar: 'التصميم الداخلي', en: 'Interior Design' },
+    ],
+    featured: false,
+    layoutVariant: 'standard',
+  },
 ];
+

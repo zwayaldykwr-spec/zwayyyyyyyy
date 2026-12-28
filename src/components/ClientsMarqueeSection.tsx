@@ -20,7 +20,7 @@ export function ClientsMarqueeSection() {
     <section
       id="clients"
       aria-labelledby="clients-heading"
-      className="relative py-20 sm:py-28 lg:py-32 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 overflow-hidden"
+      className="relative py-20 sm:py-28 lg:py-32 bg-[#FAFAFA] dark:bg-[#0B0B0D] transition-colors duration-300 overflow-x-clip"
     >
       {/* Transparent Warm-Gold Geometric Brand Pattern Backdrop behind the section */}
       <div
@@ -30,16 +30,6 @@ export function ClientsMarqueeSection() {
       >
         {/* Repeating subtle brand pattern tile filling the full section width */}
         <BrandPatternLayer opacityClassName="opacity-[0.12]" tileWidthPx={580} />
-        {/* Crisp warm-gold centerpiece mark & lattice wings */}
-        <img
-          src={CLIENTS_HERO_BACKDROP_SRC}
-          alt=""
-          width={746}
-          height={143}
-          decoding="async"
-          loading="lazy"
-          className="relative w-full max-w-[1360px] h-auto object-contain opacity-[0.14] dark:opacity-[0.28]"
-        />
         {/* Soft radial gold sheen keeping focus centered & blending edges cleanly */}
         <div
           className="absolute inset-0"
@@ -53,11 +43,31 @@ export function ClientsMarqueeSection() {
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#ECE8DF]/55 via-[#FAFAFA]/80 dark:from-[#0B0B0D] dark:via-[#0B0B0D]/78 to-transparent" />
       </div>
 
-      {/* Section Heading (z-10) */}
+      {/* Crisp warm-gold centerpiece mark lifted above "شركاء النجاح" without changing color or shape */}
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-9 sm:mb-12 text-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute left-1/2 bottom-full mb-1 sm:mb-2 -translate-x-1/2 w-[155%] min-w-[480px] sm:min-w-[760px] lg:min-w-[1020px] max-w-[1160px] z-0 flex items-center justify-center"
+        >
+          <img
+            src={CLIENTS_HERO_BACKDROP_SRC}
+            alt=""
+            width={746}
+            height={143}
+            decoding="async"
+            loading="lazy"
+            className="relative w-full h-auto object-contain opacity-[0.14] dark:opacity-[0.28]"
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            }}
+          />
+        </div>
         <h2
           id="clients-heading"
-          className="text-xl sm:text-3xl font-bold text-[#111111] dark:text-white"
+          className="relative z-10 text-xl sm:text-3xl font-bold text-[#111111] dark:text-white"
         >
           {cms.clientsSection.heading}
         </h2>
